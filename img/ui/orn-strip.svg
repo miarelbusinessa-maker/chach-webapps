@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 24" width="10" height="24">
+<title>Бордюр — тайл по вертикали</title>
+<rect width="10" height="24" fill="#16566c"/>
+<path d="M1 0V24M9 0V24" stroke="#cf9d42" stroke-width=".8"/>
+<path d="M5 6.5 7.6 12 5 17.5 2.4 12Z" fill="#2e7d88" stroke="#cf9d42" stroke-width=".8"/>
+<circle cx="5" cy="12" r=".9" fill="#e6c879"/>
+<circle cx="5" cy="0" r="1.4" fill="#e6c879"/><circle cx="5" cy="24" r="1.4" fill="#e6c879"/>
+</svg>

@@ -1,0 +1,465 @@
+{
+ "version": 8,
+ "name": "Хранители Чача — пергамент",
+ "glyphs": "GLYPHS",
+ "sources": {
+  "protomaps": {
+   "type": "vector",
+   "url": "TILES",
+   "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">© OpenStreetMap</a> · <a href=\"https://protomaps.com\" target=\"_blank\">Protomaps</a>"
+  }
+ },
+ "layers": [
+  {
+   "id": "background",
+   "type": "background",
+   "paint": {
+    "background-color": "#e3cca3"
+   }
+  },
+  {
+   "id": "earth",
+   "type": "fill",
+   "source": "protomaps",
+   "source-layer": "earth",
+   "paint": {
+    "fill-color": "#e3cca3"
+   }
+  },
+  {
+   "id": "landuse-park",
+   "type": "fill",
+   "source": "protomaps",
+   "source-layer": "landuse",
+   "filter": [
+    "in",
+    [
+     "get",
+     "kind"
+    ],
+    [
+     "literal",
+     [
+      "park",
+      "garden",
+      "grass",
+      "playground",
+      "cemetery",
+      "forest",
+      "wood",
+      "recreation_ground",
+      "village_green",
+      "pitch",
+      "golf_course",
+      "nature_reserve",
+      "meadow",
+      "orchard",
+      "allotments"
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#c9b98a",
+    "fill-opacity": 0.85
+   }
+  },
+  {
+   "id": "water",
+   "type": "fill",
+   "source": "protomaps",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "geometry-type"
+    ],
+    "Polygon"
+   ],
+   "paint": {
+    "fill-color": "#8f9a86",
+    "fill-opacity": 0.5
+   }
+  },
+  {
+   "id": "water-line",
+   "type": "line",
+   "source": "protomaps",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "geometry-type"
+    ],
+    "LineString"
+   ],
+   "paint": {
+    "line-color": "#8f9a86",
+    "line-opacity": 0.5,
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     1,
+     16,
+     4,
+     19,
+     9
+    ]
+   }
+  },
+  {
+   "id": "buildings",
+   "type": "fill",
+   "source": "protomaps",
+   "source-layer": "buildings",
+   "paint": {
+    "fill-color": "#cdb084",
+    "fill-opacity": 0.55,
+    "fill-outline-color": "rgba(46,33,22,0.55)"
+   }
+  },
+  {
+   "id": "roads-casing-major",
+   "type": "line",
+   "source": "protomaps",
+   "source-layer": "roads",
+   "filter": [
+    "in",
+    [
+     "get",
+     "kind"
+    ],
+    [
+     "literal",
+     [
+      "highway",
+      "major_road"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#ead5ae",
+    "line-opacity": 0.7,
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.6
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     2,
+     16,
+     9,
+     19,
+     26
+    ]
+   }
+  },
+  {
+   "id": "roads",
+   "type": "line",
+   "source": "protomaps",
+   "source-layer": "roads",
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#4a3a28",
+    "line-opacity": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     "highway",
+     0.55,
+     "major_road",
+     0.45,
+     "minor_road",
+     0.32,
+     "path",
+     0.22,
+     0.2
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.6
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     [
+      "match",
+      [
+       "get",
+       "kind"
+      ],
+      "highway",
+      1.4,
+      "major_road",
+      1,
+      "minor_road",
+      0.4,
+      0.2
+     ],
+     16,
+     [
+      "match",
+      [
+       "get",
+       "kind"
+      ],
+      "highway",
+      4,
+      "major_road",
+      3,
+      "minor_road",
+      1.6,
+      "path",
+      0.9,
+      1
+     ],
+     19,
+     [
+      "match",
+      [
+       "get",
+       "kind"
+      ],
+      "highway",
+      12,
+      "major_road",
+      9,
+      "minor_road",
+      5,
+      "path",
+      2.2,
+      3
+     ]
+    ],
+    "line-dasharray": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     "path",
+     [
+      "literal",
+      [
+       2,
+       1.5
+      ]
+     ],
+     [
+      "literal",
+      [
+       1,
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "label-water",
+   "type": "symbol",
+   "source": "protomaps",
+   "source-layer": "water",
+   "filter": [
+    "all",
+    [
+     "has",
+     "name"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ]
+   ],
+   "minzoom": 13,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:ru"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Italic"
+    ],
+    "text-size": 12,
+    "symbol-placement": "point",
+    "text-letter-spacing": 0.08
+   },
+   "paint": {
+    "text-color": "#4b3826",
+    "text-halo-color": "#ead5ae",
+    "text-halo-width": 1.4
+   }
+  },
+  {
+   "id": "label-water-line",
+   "type": "symbol",
+   "source": "protomaps",
+   "source-layer": "water",
+   "filter": [
+    "all",
+    [
+     "has",
+     "name"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ]
+   ],
+   "minzoom": 13,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:ru"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Italic"
+    ],
+    "text-size": 12,
+    "symbol-placement": "line",
+    "text-letter-spacing": 0.08
+   },
+   "paint": {
+    "text-color": "#4b3826",
+    "text-halo-color": "#ead5ae",
+    "text-halo-width": 1.4
+   }
+  },
+  {
+   "id": "label-roads",
+   "type": "symbol",
+   "source": "protomaps",
+   "source-layer": "roads",
+   "filter": [
+    "has",
+    "name"
+   ],
+   "minzoom": 15,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:ru"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Regular"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     15,
+     10.5,
+     18,
+     13
+    ],
+    "symbol-placement": "line",
+    "text-max-angle": 30
+   },
+   "paint": {
+    "text-color": "#4a3a28",
+    "text-halo-color": "#ead5ae",
+    "text-halo-width": 1.6
+   }
+  },
+  {
+   "id": "label-mahalla",
+   "type": "symbol",
+   "source": "protomaps",
+   "source-layer": "places",
+   "filter": [
+    "in",
+    [
+     "get",
+     "kind"
+    ],
+    [
+     "literal",
+     [
+      "neighbourhood",
+      "macrohood"
+     ]
+    ]
+   ],
+   "minzoom": 13,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:ru"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "Noto Sans Italic"
+    ],
+    "text-size": 12.5,
+    "text-transform": "none",
+    "text-letter-spacing": 0.05,
+    "text-max-width": 8
+   },
+   "paint": {
+    "text-color": "#4b3826",
+    "text-halo-color": "#ead5ae",
+    "text-halo-width": 1.6,
+    "text-opacity": 0.85
+   }
+  }
+ ]
+}

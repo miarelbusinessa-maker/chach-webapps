@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Хранители Чача — Мой путь</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --brick:#B5651D; --brick-d:#8a4e16; --cream:#efe6d5; --ink:#2a2118;
+    --maj:#1f6f8b; --maj-d:#16566c; --gold:#c8a24a; --ok:#2e8b57; --bad:#b04a3a;
+    --bg:#1c1814; --panel:#241d16; --line:#3a3026; --muted:#b9a98e;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--cream);
+    font-family:-apple-system,Segoe UI,Roboto,sans-serif; overflow-x:hidden;}
+  .wrap{max-width:520px; margin:0 auto; padding:14px 16px 30px; position:relative; z-index:1;}
+
+  /* диегетическая виньетка «Памяти» — без числа */
+  #vignette{position:fixed; inset:0; pointer-events:none; z-index:0; transition:opacity .6s, background .6s;}
+  body.v-bright #vignette{background:radial-gradient(120% 90% at 50% 0%, rgba(200,162,74,.16), transparent 55%),
+                          radial-gradient(120% 120% at 50% 100%, rgba(0,0,0,.35), transparent 60%);}
+  body.v-normal #vignette{background:radial-gradient(120% 120% at 50% 100%, rgba(0,0,0,.45), transparent 60%);}
+  body.v-faded{filter:saturate(.6) brightness(.92);}
+  body.v-faded #vignette{background:radial-gradient(120% 110% at 50% 50%, transparent 30%, rgba(0,0,0,.62) 100%);}
+
+  h1{font-size:18px; margin:0 0 2px; color:#f3ead9; letter-spacing:.01em;}
+  .sub{font-size:12px; color:var(--muted); margin:0 0 14px;}
+  .label{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:0 0 9px;}
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:13px;}
+
+  /* HERO */
+  .hero{position:relative; overflow:hidden;
+    background:linear-gradient(160deg, #2b2118, #201913); border:1px solid var(--line);
+    border-radius:16px; padding:18px 16px; margin-bottom:13px;}
+  .hero .crest{font-size:42px; line-height:1; margin-bottom:6px;}
+  .hero .title{font-size:22px; font-weight:800; color:#f4ecd9; margin:0;}
+  .hero .role{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; letter-spacing:.04em;
+    background:rgba(31,111,139,.18); color:#7fc7e0; border:1px solid var(--maj-d); padding:4px 10px; border-radius:999px;}
+  .hero .voice{margin-top:10px; font-size:12.5px; font-style:italic; color:#d9cbb0;}
+  .hero .voice b{font-style:normal;}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle;}
+  .v-bright .dot{background:var(--gold); box-shadow:0 0 8px var(--gold);}
+  .v-normal .dot{background:#9fb8c2;}
+  .v-faded  .dot{background:#6c6253;}
+
+  /* ШКАЛА МАРШРУТА */
+  .route{display:flex; gap:6px; margin:2px 0 8px;}
+  .seg{flex:1; text-align:center;}
+  .seg .bar{height:8px; border-radius:6px; background:#170f08; border:1px solid var(--line);}
+  .seg.done .bar{background:linear-gradient(90deg,var(--brick),var(--gold)); border-color:var(--gold);}
+  .seg.cur .bar{background:#170f08; border-color:var(--gold); animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(200,162,74,0);}50%{box-shadow:0 0 8px rgba(200,162,74,.7);}}
+  .seg .nm{font-size:10px; color:var(--muted); margin-top:5px; line-height:1.2;}
+  .seg.done .nm{color:#d7c39a;}
+  .route-tip{font-size:11px; color:var(--muted); text-align:center; margin-top:2px;}
+
+  /* СТАТИСТИКА */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px;}
+  .stat{background:#1f1810; border:1px solid var(--line); border-radius:11px; padding:10px 8px; text-align:center;}
+  .stat .v{font-size:19px; font-weight:800; color:#e7d6ad;}
+  .stat .k{font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.2;}
+
+  /* ЗАРЯДЫ (баллы) */
+  .charge{display:flex; align-items:center; gap:12px;}
+  .charge .big{font-size:34px; font-weight:800; color:var(--gold); line-height:1;}
+  .charge .meta{font-size:12px; color:var(--muted);}
+  .charge .meta b{color:#e7d6ad;}
+  .spark{font-size:24px;}
+
+  /* АРТЕФАКТЫ */
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{display:inline-flex; align-items:center; gap:6px; background:#1f1810; border:1px solid var(--line);
+    border-radius:10px; padding:7px 10px; font-size:13px; color:#e6d8b8;}
+  .chip.key{border-color:#6b5526;} .chip .ic{font-size:14px;}
+  .chip.locked{opacity:.4; font-style:italic;}
+  .ability{background:#1f1810; border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:8px;}
+  .ability .an{font-size:14px; font-weight:700; color:#e9dcc0;}
+  .ability .ad{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .empty{font-size:12.5px; color:#7d7263; font-style:italic;}
+  .relic{display:flex; align-items:center; gap:12px; background:rgba(200,162,74,.08);
+    border:1px solid #6b5526; border-radius:12px; padding:12px;}
+  .relic.locked{background:#1c1610; border-color:var(--line);}
+  .relic .em{font-size:30px;}
+  .relic .rn{font-size:14px; font-weight:700; color:#eaddbe;}
+  .relic .rd{font-size:11.5px; color:var(--muted); margin-top:2px;}
+
+  /* ИСТОРИЯ */
+  .tl{position:relative; margin-left:6px;}
+  .tl .it{position:relative; padding:0 0 14px 22px; border-left:2px solid var(--line);}
+  .tl .it:last-child{border-left-color:transparent;}
+  .tl .it .pt{position:absolute; left:-9px; top:0; width:16px; height:16px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--line);}
+  .tl .it.done .pt{background:var(--gold); border-color:var(--gold);}
+  .tl .it.fin .pt{background:var(--maj); border-color:var(--maj);}
+  .tl .it .h{font-size:13.5px; font-weight:700; color:#e6d8b8;}
+  .tl .it.locked .h{color:#7d7263; font-weight:600;}
+  .tl .it .d{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .logrec{font-size:12.5px; color:#d8cab0; margin:5px 0 0; line-height:1.4;}
+  .logrec b{color:var(--gold); font-weight:700;}
+
+  .share{appearance:none; border:none; width:100%; border-radius:12px; padding:13px; font-size:15px; font-weight:700;
+    background:var(--gold); color:#241d10; cursor:pointer; margin-top:4px;}
+  .share:active{transform:scale(.98);}
+  .hint{font-size:11px; color:var(--muted); text-align:center; margin-top:8px;}
+  .near{background:rgba(31,111,139,.14); border-left:4px solid var(--maj); border-radius:10px;
+    padding:11px 13px; margin-bottom:13px; font-size:13px; font-style:italic; color:#dCcfb3;}
+  .hide{display:none !important;}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<div class="wrap" id="app"><!-- render --></div>
+
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
+
+/* ---------- словари рендера ---------- */
+const ROLES = {
+  master:  {nm:"Мастер",  em:"🔨", build:"путь руки — точность формы"},
+  merchant:{nm:"Купец",   em:"⚖️", build:"путь слова — понимание и милосердие к себе"},
+  wanderer:{nm:"Странник",em:"🌿", build:"путь следа — доступ к скрытому"},
+};
+const FINALES = {
+  keeper: {nm:"Хранитель", em:"🛡️", line:"Замок Абу Бакра отперт твоим делом."},
+  witness:{nm:"Свидетель", em:"👁️", line:"Дверь приоткрыта. Вернись хранителем."},
+  passer: {nm:"Прохожий",  em:"🚶", line:"Замок остался заперт — в этот раз. Он ждёт."},
+};
+const VOICE = {
+  bright:{lab:"Город отвечает ясно — память жива."},
+  normal:{lab:"Город помнит тебя."},
+  faded: {lab:"Город гаснет — память выцветает."},
+};
+const ROUTE = ["Абулкасым","Кукельдаш","Чорсу","Хазрати Имам"];
+const ABIL = {
+  "Взгляд чертёжника":"Т1 · бесплатная подсказка формы дальше по пути",
+  "Право переспросить":"Т1 · безштрафный вопрос боту",
+  "Чутьё":"Т1 · поиск скрытого «горячо/холодно»",
+  "Зеркальный глаз":"Т2 · ось симметрии подсвечена сразу",
+  "Чутьё на цену":"Т2 · дополнительная деталь-контекст на точке",
+  "Взгляд назад":"Т2 · направление к ближайшему секрету",
+  "Достроить":"Т3 · восстановить потерянный ключ на синтезе",
+  "Торг":"Т3 · выкупить единицу стирания воспоминанием",
+  "Тихий шаг":"Т3 · секреты открываются на уровень ниже",
+};
+const SECRETS = { kok_masjid:{nm:"Голубая мечеть", em:"🕌"} };
+const LOGLAB = {
+  commitment:"Обещание", testimony:"Свидетельство", wit_name:"Услышанное имя",
+  found_form:"Найденная форма", wit_form:"Уходящая форма",
+  found_forgotten:"Найденное забытое", wit_forgotten:"Забытое", crack_life:"Живое в трещине",
+  synthesis_answer:"Синтез", kok_photo:"Снимок Голубой мечети",
+};
+const MARK = { "по_памяти":"Оставил знак — по памяти 🤍", "в_телефоне":"Взял знак — себе 📵" };
+
+/* ---------- данные: ?d= снимок (Фаза 1) или демо ---------- */
+function b64urlToString(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length % 4) s += '=';
+  const bin = atob(s), bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function loadData(){
+  const q = new URLSearchParams(location.search);
+  const d = q.get('d');
+  if (d){ try{ return JSON.parse(b64urlToString(d)); }catch(e){ console.warn('bad ?d=', e); } }
+  // фолбэк-демо (для предпросмотра в браузере, без бота)
+  return {v:1, mode:q.get('mode')||"live", name:(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||"Странник",
+    role:"wanderer", finale:"witness", mark:"по_памяти", voice:"normal", charges:2, charges_earned:3,
+    route_done:4, clean_points:2, hints:1, giveups:0,
+    keys:["Живой след","След в пустоте","Живая тишина"],
+    abilities:["Чутьё","Взгляд назад","Тихий шаг"],
+    secrets:["kok_masjid"], inventory:[],
+    log:{found_forgotten:"старый дверной молоток", commitment:"расскажу брату про махаллю"},
+    near_miss:true, elapsed:4920, _demo:true};
+}
+const P = loadData();
+const cardMode = (P.mode === "card");
+document.body.classList.add("v-" + (VOICE[P.voice] ? P.voice : "normal"));
+
+/* ---------- помощники ---------- */
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const role = ROLES[P.role] || {nm:"—", em:"·", build:""};
+const fin  = P.finale ? FINALES[P.finale] : null;
+const title = fin ? (fin.nm + (P.role ? "-"+role.nm : "")) : (role.nm || "Путник");
+function fmtElapsed(s){ s=Math.max(0,+s||0); const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
+  return h? (h+" ч "+m+" мин") : (m? (m+" мин") : "—"); }
+
+/* ---------- секции ---------- */
+function heroHTML(){
+  const crest = fin ? fin.em : role.em;
+  let v = `<div class="voice"><span class="dot"></span><b>${esc((VOICE[P.voice]||VOICE.normal).lab)}</b></div>`;
+  let line = fin ? `<p class="sub" style="margin:8px 0 0;color:#cdbf9f">${esc(fin.line)}</p>` : "";
+  return `<div class="hero">
+    <div class="crest">${crest}</div>
+    <p class="title">${esc(title)}</p>
+    ${P.role?`<span class="role">${role.em} ${esc(role.nm)} · ${esc(role.build)}</span>`:""}
+    ${v}${line}
+    <h1 style="margin-top:12px">${esc(P.name)}</h1>
+    <p class="sub">${cardMode?"Карточка пути · «Хранители Чача»":"Мой путь · «Хранители Чача»"}</p>
+  </div>`;
+}
+function nearHTML(){
+  if (!P.near_miss || P.finale!=="witness") return "";
+  return `<div class="near">До Хранителя не хватило одной точки, пройденной без чужих ключей. Город запомнит — и будет ждать.</div>`;
+}
+function routeHTML(){
+  const done = Math.max(0, Math.min(4, +P.route_done||0));
+  const segs = ROUTE.map((nm,i)=>{
+    const cls = i<done ? "done" : (i===done ? "cur" : "");
+    return `<div class="seg ${cls}"><div class="bar"></div><div class="nm">${esc(nm)}</div></div>`;
+  }).join("");
+  return `<div class="panel"><p class="label">Шкала прохождения</p>
+    <div class="route">${segs}</div>
+    <div class="route-tip">${done}/4 точек маршрута пройдено</div></div>`;
+}
+function statsHTML(){
+  if (cardMode) return ""; // на карточке статистику не выпячиваем
+  const cells = [
+    [(+P.route_done||0)+"/4","точек пройдено"],
+    [(+P.clean_points||0),"чисто, без подсказок"],
+    [(+P.secrets ? P.secrets.length : (P.secrets||[]).length),"секретов найдено"],
+    [(+P.hints||0),"подсказок взято"],
+    [(+P.giveups||0),"«показать ответ»"],
+    [fmtElapsed(P.elapsed),"в пути"],
+  ];
+  return `<div class="panel"><p class="label">Статистика игры</p><div class="grid">${
+    cells.map(c=>`<div class="stat"><div class="v">${esc(c[0])}</div><div class="k">${esc(c[1])}</div></div>`).join("")
+  }</div></div>`;
+}
+function chargesHTML(){
+  return `<div class="panel"><p class="label">Заряды внимания · баллы</p>
+    <div class="charge"><span class="spark">⚡</span>
+      <div><div class="big">${(+P.charges||0)}</div></div>
+      <div class="meta">сейчас доступно<br><b>${(+P.charges_earned||0)}</b> заработано за путь</div>
+    </div></div>`;
+}
+function artifactsHTML(){
+  const keys = (P.keys||[]);
+  const keysHTML = keys.length
+    ? `<div class="chips">${keys.map(k=>`<span class="chip key"><span class="ic">🔑</span>${esc(k)}</span>`).join("")}</div>`
+    : `<p class="empty">Ключи ещё не собраны.</p>`;
+  const abil = (P.abilities||[]);
+  const abilHTML = abil.length
+    ? abil.map(a=>`<div class="ability"><div class="an">✨ ${esc(a)}</div>${ABIL[a]?`<div class="ad">${esc(ABIL[a])}</div>`:""}</div>`).join("")
+    : `<p class="empty">Дар Абу Бакра ещё не раскрыт.</p>`;
+  const secs = (P.secrets||[]);
+  const secHTML = `<div class="chips">${
+    secs.map(s=>{const o=SECRETS[s]||{nm:s,em:"💠"}; return `<span class="chip"><span class="ic">${o.em}</span>${esc(o.nm)}</span>`;}).join("")
+    + (secs.indexOf("kok_masjid")<0 ? `<span class="chip locked"><span class="ic">🕌</span>Голубая мечеть</span>` : "")
+  }</div>`;
+  const inv = (P.inventory||[]);
+  const invHTML = inv.length ? `<div class="chips" style="margin-top:8px">${inv.map(i=>`<span class="chip"><span class="ic">📦</span>${esc(i)}</span>`).join("")}</div>` : "";
+  // финальный артефакт-реликвия
+  let relic;
+  if (fin){
+    const rn = {keeper:"Карта пути — печать Хранителя", witness:"Карта пути — отметина Свидетеля", passer:"Карта пути — запертый замок"}[P.finale];
+    relic = `<div class="relic"><span class="em">${fin.em}</span><div><div class="rn">${esc(rn)}</div><div class="rd">${esc(fin.line)}</div></div></div>`;
+  } else {
+    relic = `<div class="relic locked"><span class="em">🗝️</span><div><div class="rn">Артефакт судьбы</div><div class="rd">Ещё в пути — раскроется у двери Абу Бакра.</div></div></div>`;
+  }
+  return `<div class="panel"><p class="label">Найденные артефакты</p>
+    <p class="label" style="margin-top:2px">Ключи</p>${keysHTML}
+    <p class="label" style="margin:13px 0 9px">Дар Абу Бакра</p>${abilHTML}
+    <p class="label" style="margin:13px 0 9px">Секреты</p>${secHTML}${invHTML}
+    <p class="label" style="margin:13px 0 9px">Реликвия пути</p>${relic}
+  </div>`;
+}
+function historyHTML(){
+  const done = Math.max(0, Math.min(4, +P.route_done||0));
+  let items = ROUTE.map((nm,i)=>{
+    const st = i<done ? "done" : "locked";
+    const tag = ["Прибытие и выбор пути","Задача роли · ключ","Живые ключи · зеркало","Синтез · судьба"][i];
+    return `<div class="it ${st}"><div class="pt"></div><div class="h">Т${i+1} · ${esc(nm)}</div><div class="d">${esc(tag)}${i<done?" · пройдено":""}</div></div>`;
+  });
+  if (P.mark){ // поворотный выбор у зеркала (Т3)
+    items.splice(3,0,`<div class="it ${done>=3?'done':'locked'}"><div class="pt"></div><div class="h">Зеркало (Т3)</div><div class="d">${esc(MARK[P.mark]||P.mark)}</div></div>`);
+  }
+  if (fin){
+    items.push(`<div class="it fin"><div class="pt"></div><div class="h">${fin.em} Финал · ${esc(FINALES[P.finale].nm)}</div><div class="d">${esc(fin.line)}</div></div>`);
+  }
+  // выжимка из journey_log
+  let recs = "";
+  const log = P.log||{};
+  Object.keys(log).forEach(k=>{
+    if (k==="secrets") return;
+    const lab = LOGLAB[k] || k;
+    if (String(log[k]).trim()) recs += `<p class="logrec"><b>${esc(lab)}:</b> ${esc(log[k])}</p>`;
+  });
+  return `<div class="panel"><p class="label">История прохождения</p>
+    <div class="tl">${items.join("")}</div>
+    ${recs?`<div style="margin-top:6px">${recs}</div>`:""}
+  </div>`;
+}
+function shareHTML(){
+  if (!fin) return "";
+  return `<button class="share" id="shareBtn">Поделиться карточкой</button>
+    <p class="hint">Или сделай скриншот этого экрана 📸</p>`;
+}
+
+/* ---------- сборка ---------- */
+function render(){
+  const order = cardMode
+    ? [heroHTML(), nearHTML(), routeHTML(), chargesHTML(), artifactsHTML(), historyHTML(), shareHTML()]
+    : [heroHTML(), nearHTML(), routeHTML(), statsHTML(), chargesHTML(), artifactsHTML(), historyHTML(), shareHTML()];
+  document.getElementById('app').innerHTML = order.join("");
+  const sb = document.getElementById('shareBtn');
+  if (sb) sb.addEventListener('click', doShare);
+}
+function doShare(){
+  const txt = `Я прошёл «Хранители Чача» как ${fin.em} ${title}. Память города ${({bright:"жива",normal:"со мной",faded:"гаснет"}[P.voice]||"со мной")}.`;
+  const url = "https://t.me/share/url?url=" + encodeURIComponent(location.origin||"https://t.me") + "&text=" + encodeURIComponent(txt);
+  if (tg && tg.openTelegramLink){ tg.openTelegramLink(url); }
+  else if (navigator.share){ navigator.share({text:txt}).catch(()=>{}); }
+  else { window.open(url, "_blank"); }
+}
+render();
+</script>
+</body>
+</html>

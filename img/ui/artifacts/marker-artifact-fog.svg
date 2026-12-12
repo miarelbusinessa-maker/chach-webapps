@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<title>Артефакт в тумане — мерцание</title>
+<g fill="none" stroke="#b5832a" stroke-linecap="round">
+<path d="M16 7 25 16 16 25 7 16Z" stroke-width="1.2" stroke-dasharray="2 3"><animate attributeName="opacity" values=".3;.85;.3" dur="2.6s" repeatCount="indefinite"/></path>
+<path d="M16 2V5M16 27V30M2 16H5M27 16H30" stroke-width="1.2" opacity=".6"><animate attributeName="opacity" values=".15;.6;.15" dur="2.6s" begin=".4s" repeatCount="indefinite"/></path>
+</g>
+<circle cx="16" cy="16" r="2" fill="#cf9d42"><animate attributeName="r" values="1.6;2.4;1.6" dur="2.6s" repeatCount="indefinite"/></circle>
+</svg>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Хранители Чача — Кукельдаш: меняльная лавка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n.en.js"></script>
+<link href="css/tokens.css" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1c1814; --panel:#241d16; --line:#3a3026; --cream:#efe6d5; --muted:#b9a98e;
+    --brick:#B5651D; --maj:#1f6f8b; --maj-l:#7fc7e0; --gold:#c8a24a; --gold-l:#e6c879;
+    --ok:#2e8b57; --ok-l:#7fd3a3; --bad:#b04a3a; --bad-l:#e09a8c;
+    --parch:#e9dcc0; --parch-d:#d6c39c; --ink:#4a3a28;
+    --serif:"Alegreya", Georgia, "Times New Roman", serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--cream);
+    font-family:var(--sans); overflow-x:hidden;}
+  .wrap{max-width:520px; margin:0 auto; padding:16px 16px 32px;}
+  h1{font-size:17px; margin:2px 0 10px; color:#f0e6d3;}
+  .steps{display:flex; gap:6px; margin:0 0 12px;}
+  .steps span{flex:1; text-align:center; font-size:12px; letter-spacing:.04em; padding:6px 0;
+    border-radius:8px; background:#2a2219; color:#8f8169; border:1px solid var(--line);}
+  .steps span.on{background:rgba(200,162,74,.16); color:var(--gold-l); border-color:var(--gold);}
+  .steps span.done{color:var(--ok-l); border-color:#2f5a42;}
+  .voice{background:rgba(31,111,139,.14); border-left:4px solid var(--maj); border-radius:10px;
+    padding:12px 14px; margin-bottom:14px;}
+  .who{font-size:12px; font-weight:700; color:var(--maj-l); letter-spacing:.04em; margin-bottom:4px;}
+  .voice p{margin:0; font-family:var(--serif); font-weight:500; font-size:17px; line-height:1.4; color:#f3ead9;}
+  .voice.live{border-left-color:var(--gold); background:rgba(200,162,74,.10);}
+  .voice.live .who{color:var(--gold-l);}
+  .hrow{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 10px;}
+  .hrow h1{margin:0;}
+  .snd{appearance:none; background:#2b231a; border:1px solid var(--line); color:#e9dcc4; border-radius:10px;
+    padding:7px 10px; font-size:16px; line-height:1; cursor:pointer; flex:none; font-family:inherit;}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px;}
+  .hidden{display:none !important;}
+  .fade{animation:fade .35s ease both;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .label{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:8px;}
+  .lead{margin:0 0 10px; font-size:15px; line-height:1.45;}
+  .tip{font-size:12px; color:#9a8c72; margin:6px 0 0; text-align:center;}
+  svg{display:block;}
+  .btn{appearance:none; border:none; border-radius:10px; padding:12px 14px; font-size:15px; font-weight:600;
+    background:#33291f; color:#e9dcc4; cursor:pointer; touch-action:manipulation; font-family:inherit;}
+  .btn:active{transform:scale(.97);}
+  .btn.gold{background:var(--gold); color:#241d10;}
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--muted);}
+  .btn.on{background:#5a3b16; color:var(--gold-l); box-shadow:inset 0 0 0 1px var(--gold);}
+  .btn:disabled{opacity:.4;}
+  .btn.wide{width:100%; margin-top:12px;}
+  .row{display:flex; gap:10px; align-items:center;}
+  .row .btn{flex:1;}
+  .meter{font-size:13px; color:#c9b894; margin-top:10px; text-align:center;}
+  .meter b{color:#e7b15a;}
+  .msg{margin-top:10px; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.4; display:none;}
+  .msg.show{display:block;}
+  .msg.ok{background:rgba(46,139,87,.15); border:1px solid var(--ok); color:#d9f2e3;}
+  .msg.bad{background:rgba(176,74,58,.15); border:1px solid var(--bad); color:#f4dcd6;}
+  .msg.info{background:rgba(200,162,74,.10); border:1px solid #6b5626; color:#f1e3c2;}
+
+  /* весы */
+  .scalebox{background:radial-gradient(120% 90% at 50% 10%, #2f261c 0%, #201a14 70%); border-radius:12px;
+    border:1px solid var(--line); padding:6px 4px 2px;}
+  #scale{width:100%; max-width:380px; height:auto; margin:0 auto;}
+  .scap{text-align:center; font-size:14px; min-height:20px; margin:4px 0 2px; color:#e8dcc4;}
+  .tray{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px;}
+  .coin{position:relative; background:#2b231a; border:1px solid var(--line); border-radius:12px; padding:8px 4px 6px;
+    display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; touch-action:manipulation;
+    transition:border-color .15s, opacity .15s, transform .12s; min-height:92px; font-family:inherit; color:inherit;}
+  .coin:active{transform:scale(.95);}
+  .coin .num{font-size:12px; color:var(--muted);}
+  .coin .where{position:absolute; top:5px; right:6px; font-size:10px; font-weight:700; color:#241d10;
+    background:var(--gold); border-radius:6px; padding:1px 5px; display:none;}
+  .coin.onpan svg{opacity:.35;}
+  .coin.onpan .where{display:block;}
+  .coin.pickable{border-color:var(--gold); box-shadow:0 0 0 2px rgba(200,162,74,.25);}
+  .coin.wrong{opacity:.45;}
+  .coin.wrong .num::after{content:" · полновесная"; color:#8f8169;}
+  .coin.light{border-color:var(--ok); box-shadow:0 0 0 2px rgba(46,139,87,.3);}
+  .coin.shake{animation:sh .4s;}
+  @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+  /* счёт */
+  .board{background:linear-gradient(180deg,#3b2a1a,#2e2115); border:2px solid #5a4128; border-radius:12px; padding:12px 14px;
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.18);}
+  .board h3{margin:0 0 8px; font-family:var(--serif); font-size:19px; color:var(--gold-l); text-align:center; letter-spacing:.03em;}
+  .board .r{display:flex; justify-content:space-between; gap:10px; font-size:14px; padding:6px 0; border-top:1px dashed rgba(230,200,121,.25);}
+  .board .r:first-of-type{border-top:none;}
+  .board .r b{color:#f6e7c3; white-space:nowrap;}
+  .purse{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 4px;}
+  .item{background:#2b231a; border:1px solid var(--line); border-radius:12px; padding:8px 4px; text-align:center; font-size:12px; color:#d9cbb0;}
+  .item svg{margin:0 auto 4px;}
+  .item.off{opacity:.5;}
+  .item small{display:block; color:#8f8169; margin-top:2px;}
+  .answer{display:flex; align-items:baseline; justify-content:center; gap:8px; margin:12px 0 8px;}
+  .answer .n{font-family:var(--serif); font-size:40px; color:#fff3d6; min-width:70px; text-align:right;}
+  .answer .u{font-size:15px; color:var(--muted); min-width:90px;}
+  .pad{display:grid; grid-template-columns:repeat(3,1fr); gap:7px;}
+  .pad .btn{padding:11px 0; font-size:19px;}
+  #pickBtn{font-size:14px; padding:12px 8px;}
+
+  /* расписка */
+  .note{position:relative; background:linear-gradient(160deg,var(--parch),var(--parch-d)); color:var(--ink);
+    border-radius:6px; padding:16px 18px 18px; font-family:var(--serif); font-size:18px; line-height:1.45;
+    box-shadow:0 6px 18px rgba(0,0,0,.35); margin-bottom:14px;}
+  .note:before{content:""; position:absolute; inset:6px; border:1px solid rgba(74,58,40,.25); border-radius:4px; pointer-events:none;}
+  .note .to{font-size:16px; opacity:.8;}
+  .note .sum{font-weight:700;}
+  .note .sig{text-align:right; margin-top:6px;}
+  .note .prot{margin-top:10px; padding-top:8px; border-top:1px dashed rgba(74,58,40,.35); font-size:16px;}
+  .note .prot i{font-style:normal; opacity:.7;}
+  .opts{display:grid; gap:8px;}
+  .opt{display:flex; gap:12px; align-items:flex-start; text-align:left; background:#2b231a; border:1px solid var(--line);
+    border-radius:12px; padding:12px; cursor:pointer; color:inherit; font-family:inherit; touch-action:manipulation;}
+  .opt:active{transform:scale(.98);}
+  .opt .ic{width:36px; height:36px; flex:none; border-radius:50%; display:grid; place-items:center; color:var(--gold-l); border:1px solid #5a4a35;}
+  .ico{width:22px; height:22px; display:block; fill:none; stroke:currentColor; stroke-width:1.6;}
+  h1 .h1i{display:inline-block; width:20px; height:20px; vertical-align:-3px; margin-right:8px; color:var(--gold-l);}
+  .snd{min-width:44px; min-height:44px; display:grid; place-items:center; position:relative;}
+  .snd.off{color:#8f8169;} .snd.off::after{content:""; position:absolute; left:11px; right:11px; top:50%; height:1.6px; background:currentColor; transform:rotate(-40deg);}
+  .opt b{display:block; font-size:15px; margin-bottom:2px; color:#f3e7cf;}
+  .opt span{font-size:13px; color:#b9a98e; line-height:1.35;}
+  .opt.failed{opacity:.45;}
+  .opt.failed b::after{content:" — не спасла"; color:var(--bad-l); font-weight:600;}
+  .wordbox input{width:100%; font-size:18px; padding:12px; border-radius:10px; border:1px solid #5a4a35; background:#1a140f;
+    color:#fff3d6; font-family:var(--serif); outline:none;}
+  .wordbox input:focus{border-color:var(--gold);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .chip{background:#33291f; color:#e9dcc4; border:1px solid var(--line); border-radius:999px; padding:7px 12px; font-size:14px; cursor:pointer; font-family:inherit;}
+
+  /* Кашгар */
+  .scene .line{font-family:var(--serif); font-size:18px; line-height:1.45; margin:0 0 8px; opacity:0; transform:translateY(4px);
+    transition:opacity .45s ease, transform .45s ease;}
+  .scene .line.in{opacity:1; transform:none;}
+  .scene .line.say{padding-left:10px; border-left:2px solid #5a4a35;}
+  .scene .verdict{margin-top:10px; border-radius:10px; padding:10px 12px; font-size:15px; line-height:1.4; opacity:0; transition:opacity .45s;}
+  .scene .verdict.in{opacity:1;}
+  .scene .verdict.bad{background:rgba(176,74,58,.15); border:1px solid var(--bad);}
+  .scene .verdict.good{background:rgba(200,162,74,.14); border:1px solid var(--gold); color:#fbefcf; font-family:var(--serif); font-size:18px;}
+  .result{border-radius:12px; padding:14px; background:rgba(46,139,87,.15); border:1px solid var(--ok);}
+  .result .who{color:var(--ok-l);}
+  .result p{margin:0 0 6px; font-family:var(--serif); font-weight:500; font-size:17px; line-height:1.4;}
+  .toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:#000; color:#fff; font-size:13px;
+    padding:9px 13px; border-radius:9px; opacity:0; transition:opacity .25s; max-width:90%; text-align:center; pointer-events:none;}
+  .toast.show{opacity:.93;}
+  @media (prefers-reduced-motion: reduce){ .fade,.coin.shake{animation:none;} .scene .line{transition:none;} }
+  /* L1: подписи из CSS на английском (lang ставит js/i18n.js) */
+  html[lang="en"] .coin.wrong .num::after{content:" · full weight";}
+  html[lang="en"] .opt.failed b::after{content:" — didn’t save it";}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hrow"><h1><svg class="ico h1i" viewBox="0 0 24 24" aria-hidden="true"><use href="img/ui/icons.svg#i-scales"/></svg>Меняльная лавка · Кукельдаш</h1><button class="snd" id="snd" aria-label="Голос Абу Бакра"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/ui/icons.svg#i-sound"/></svg></button></div>
+  <div class="steps" id="steps"><span class="on">1 · Весы</span><span>2 · Счёт</span><span>3 · Расписка</span></div>
+
+  <div class="voice" id="voice">
+    <div class="who">АБУ БАКР</div>
+    <p id="voiceText">Сперва — весы. Глаз меняле не советчик: монеты похожи, как братья. Клади их на чаши и смотри, какая поднимется. Лёгкая сама себя выдаст.</p>
+  </div>
+
+  <!-- 1 · ВЕСЫ -->
+  <section class="panel fade" id="s1">
+    <div class="label">1 · Весы</div>
+    <p class="lead">Караванщик платит четырьмя дирхемами. Один обрезан по краю — серебра в нём меньше. На глаз не отличить: найди его на весах.</p>
+    <div class="scalebox">
+      <svg id="scale" viewBox="0 0 340 214" aria-label="весы менялы"></svg>
+      <div class="scap" id="scap">Положи монеты на чаши.</div>
+    </div>
+    <div class="tray" id="tray"></div>
+    <p class="tip" id="trayTip">Тапни монету — ляжет на левую чашу. Ещё раз — на правую, ещё — обратно.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn gold" id="weighBtn" disabled>Взвесить</button>
+      <button class="btn" id="pickBtn">Это обрезанная…</button>
+    </div>
+    <div class="meter">Взвешиваний: <b id="wCount">0</b></div>
+    <div class="msg" id="m1"></div>
+    <button class="btn gold wide hidden" id="next1">Дальше →</button>
+  </section>
+
+  <!-- 2 · СЧЁТ -->
+  <section class="panel hidden" id="s2">
+    <div class="label">2 · Счёт</div>
+    <p class="lead">Караванщик высыпал всё, что везёт. Обрезанную ты отложил. Сколько это в серебре?</p>
+    <div class="board">
+      <h3>Курс лавки</h3>
+      <div class="r"><span>Золотой динар</span><b>20 дирхемов</b></div>
+      <div class="r"><span>Связка монет с дыркой, 100 штук</span><b>2 дирхема</b></div>
+      <div class="r"><span>Обрезанная монета</span><b>не берём</b></div>
+    </div>
+    <div class="purse" id="purse"></div>
+    <p class="lead" style="margin:12px 0 0; text-align:center">Сколько дирхемов запишешь караванщику?</p>
+    <div class="answer"><span class="n" id="ans">0</span><span class="u" id="ansU">дирхемов</span></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn gold wide" id="sumBtn">Записать</button>
+    <div class="msg" id="m2"></div>
+    <button class="btn gold wide hidden" id="next2">Дальше →</button>
+  </section>
+
+  <!-- 3 · РАСПИСКА -->
+  <section class="panel hidden" id="s3">
+    <div class="label">3 · Расписка</div>
+    <p class="lead">Серебро через пустыню караванщик не повезёт — там грабят. Он оставит его тебе, а в Кашгаре получит у твоего компаньона. По бумаге.</p>
+    <div class="note" id="note">
+      <div class="to">Компаньону, меняле Кашгара.</div>
+      <div>Выдай подателю сего <span class="sum">двадцать пять дирхемов</span> серебром.</div>
+      <div class="sig">— Меняла Чача</div>
+      <div class="prot" id="noteProt"><i>Защита: …</i></div>
+    </div>
+    <div id="optsBox">
+      <p class="lead" style="margin-bottom:8px"><b>Как компаньон отличит хозяина от вора?</b></p>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="wordbox hidden" id="wordBox">
+      <p class="lead">Придумай тайное слово. Караванщик выучит его наизусть, а компаньону ты пошлёшь его с другим караваном. На бумаге слова нет.</p>
+      <input id="word" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="например, гранат">
+      <div class="chips" id="chips"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" id="wordBack">Назад</button>
+        <button class="btn gold" id="sealBtn">Отправить расписку</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАШГАР -->
+  <section class="panel hidden scene" id="s4">
+    <div class="label">Кашгар · сорок дней спустя</div>
+    <div id="sceneLines"></div>
+    <div class="verdict" id="verdict"></div>
+    <button class="btn wide hidden" id="retryBtn">Выбрать другую защиту</button>
+  </section>
+
+  <section class="hidden" id="final">
+    <div class="result">
+      <div class="who">АБУ БАКР</div>
+      <p>Слово в тюке не лежит — его не украдёшь.</p>
+    </div>
+    <button class="btn gold wide" id="closeBtn">Закрыть лавку</button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
+(function(){
+"use strict";
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+function $(id){ return document.getElementById(id); }
+function haptic(kind){
+  try{
+    if(!tg || !tg.HapticFeedback) return;
+    if(kind==="ok"||kind==="error"||kind==="warning") tg.HapticFeedback.notificationOccurred(kind==="ok"?"success":kind);
+    else tg.HapticFeedback.impactOccurred(kind||"light");
+  }catch(e){}
+}
+var toastT=null;
+function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove("show");},2600); }
+function msg(id, cls, text){ var el=$(id); el.className="msg show "+cls; el.textContent=text; }
+function plural(n, one, few, many){ var a=n%10, b=n%100; if(a===1&&b!==11) return one; if(a>=2&&a<=4&&(b<12||b>14)) return few; return many; }
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- голос Абу Бакра (файлы audio/p2b41…p2b50.mp3 рядом с lavka.html; нет файла — только субтитр) ---------- */
+var VOICE={
+  scales:     {f:"p2b41_lavka_scales",     t:T("Сперва — весы. Глаз меняле не советчик: монеты похожи, как братья. Клади их на чаши и смотри, какая поднимется. Лёгкая сама себя выдаст.")},
+  scalesHint: {f:"p2b42_lavka_scales_hint",t:T("Не гадай — взвешивай. Две монеты на одну чашу, две — на другую. Где легче, там и ищи… а потом сравни эти две между собой.")},
+  scalesWin:  {f:"p2b43_lavka_scales_win", t:T("Вот она. Края срезаны — кто-то унёс щепоть серебра в своём кармане. Обрезанную меняла откладывает: в счёт она не идёт.")},
+  count:      {f:"p2b44_lavka_count",      t:T("Теперь сочти. Золото, серебро, медь на шнуре — у каждой монеты своя цена. Доска перед тобой. Меняла считает по доске, а не по памяти: память у него для другого.")},
+  countHint:  {f:"p2b45_lavka_count_hint", t:T("Не торопись. Сначала золото: сколько дирхемов за динар? Потом серебро — только полновесное. Потом связка. И сложи.")},
+  countWin:   {f:"p2b46_lavka_count_win",  t:T("Двадцать пять. Верно — до последней монеты.")},
+  note:       {f:"p2b47_lavka_note",       t:T("А теперь главное. Серебро через пески караванщик не повезёт: на дорогах грабят. Он оставит его тебе, а в Кашгаре получит у твоего компаньона… по бумаге. Подумай, как сделать, чтобы по этой бумаге серебро получил хозяин. А не тот, кто её украдёт.")},
+  thief:      {f:"p2b48_lavka_thief",      t:T("Видишь? Бумага доехала, а серебро ушло не тому. Подумай ещё: что есть у хозяина — и чего у вора не будет никогда?")},
+  word:       {f:"p2b49_lavka_word",       t:T("Вот он, ключ. Слово, которое знают двое. Его не вытащишь из тюка и не подделаешь печатью. Придумай его.")},
+  win:        {f:"p2b50_lavka_win",        t:T("Вот так серебро и ходило по Шёлковому пути — незримо. Ты годишься в менялы, купец… Закрывай лавку: осталось последнее.")}
+};
+var soundOn=true, unlocked=false, curAudio=null, said={};
+try{ soundOn = (localStorage.getItem("lavka_sound")!=="0"); }catch(e){}
+function setSndLabel(){ var b=document.getElementById("snd"); if(b){ b.classList.toggle("off", !soundOn); b.setAttribute("aria-pressed", soundOn?"true":"false"); } }
+function say(key, once){
+  var v=VOICE[key]; if(!v) return;
+  if(once && said[key]) return;
+  said[key]=true;
+  var box=document.getElementById("voice"); var tx=document.getElementById("voiceText");
+  if(tx) tx.textContent=v.t;
+  if(box){ box.classList.remove("hidden"); box.classList.add("live"); }
+  if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio=null; }
+  if(!soundOn || !unlocked) return;
+  try{
+    var a=new Audio((window.ChachaI18n && ChachaI18n.lang!=="ru" ? "audio/"+ChachaI18n.lang+"/" : "audio/")+v.f+".mp3"); /* L1: голос на языке игрока; нет файла — только субтитр */ a.preload="auto"; curAudio=a;
+    a.onended=function(){ if(curAudio===a && box) box.classList.remove("live"); };
+    a.onerror=function(){ if(box) box.classList.remove("live"); };
+    var pr=a.play(); if(pr && pr.catch) pr.catch(function(){ if(box) box.classList.remove("live"); });
+  }catch(e){}
+}
+function unlock(ev){
+  if(unlocked) return;
+  if(ev && ev.target && ev.target.closest && ev.target.closest("#snd")) return;
+  unlocked=true;
+  if(!said.scales && !$("s1").classList.contains("hidden")) say("scales");
+}
+document.addEventListener("pointerdown", unlock, true);
+document.addEventListener("keydown", unlock, true);
+
+/* ---------- состояние ---------- */
+var params = new URLSearchParams(location.search);
+var forced = parseInt(params.get("light"),10);
+var LIGHT = (forced>=1 && forced<=4) ? forced-1 : Math.floor(Math.random()*4);
+var state = { weighings:0, pickMistakes:0, sumMistakes:0, sumRevealed:false, tried:[], word:"" };
+
+/* ---------- монеты (SVG) ---------- */
+var ORN = ["rose","star","dots","rhomb"];
+function starPath(R,r,n){ var p="",k; for(k=0;k<n*2;k++){ var a=Math.PI/n*k-Math.PI/2, rad=(k%2===0)?R:r; p+=(k?"L":"M")+(rad*Math.cos(a)).toFixed(2)+","+(rad*Math.sin(a)).toFixed(2);} return p+"Z"; }
+function ornament(kind, s, col){
+  var g="", i;
+  if(kind==="rose"){ for(i=0;i<6;i++) g+='<ellipse cx="0" cy="'+(-s*0.36)+'" rx="'+(s*0.15)+'" ry="'+(s*0.3)+'" fill="'+col+'" transform="rotate('+(i*60)+')"/>'; g+='<circle r="'+(s*0.1)+'" fill="'+col+'"/>'; }
+  else if(kind==="star"){ g+='<path d="'+starPath(s*0.58,s*0.26,8)+'" fill="'+col+'"/>'; }
+  else if(kind==="dots"){ for(i=0;i<8;i++){ var a=i*Math.PI/4; g+='<circle cx="'+(Math.cos(a)*s*0.42).toFixed(2)+'" cy="'+(Math.sin(a)*s*0.42).toFixed(2)+'" r="'+(s*0.09)+'" fill="'+col+'"/>'; } g+='<circle r="'+(s*0.16)+'" fill="'+col+'"/>'; }
+  else { g+='<path d="M0,'+(-s*0.55)+' L'+(s*0.42)+',0 L0,'+(s*0.55)+' L'+(-s*0.42)+',0Z" fill="none" stroke="'+col+'" stroke-width="'+(s*0.09)+'"/><circle r="'+(s*0.12)+'" fill="'+col+'"/>'; }
+  return g;
+}
+function beads(r, n, rr, col){ var g="",i; for(i=0;i<n;i++){ var a=2*Math.PI*i/n; g+='<circle cx="'+(Math.cos(a)*r).toFixed(2)+'" cy="'+(Math.sin(a)*r).toFixed(2)+'" r="'+rr+'" fill="'+col+'"/>'; } return g; }
+function clipMask(r){ // зубчатый срез по правому краю
+  var x0=r*0.62, pts=[[x0,-r*1.1],[r*0.72,-r*0.6],[r*0.6,-r*0.25],[r*0.74,r*0.1],[r*0.6,r*0.45],[r*0.7,r*0.8],[x0,r*1.1],[r*1.2,r*1.2],[r*1.2,-r*1.2]];
+  return '<path d="M'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" L")+'Z" fill="#2b231a"/>';
+}
+function silverCoin(r, orn, clipped){
+  return '<circle r="'+r+'" fill="url(#gSilver)" stroke="#7d858b" stroke-width="'+(r*0.06)+'"/>'+
+    '<circle r="'+(r*0.78)+'" fill="none" stroke="#8d959b" stroke-width="'+(r*0.04)+'"/>'+
+    beads(r*0.88, 18, r*0.035, "#8d959b")+ ornament(orn, r, "#7b8389") + (clipped?clipMask(r):"");
+}
+function goldCoin(r){
+  return '<circle r="'+r+'" fill="url(#gGold)" stroke="#9c7424" stroke-width="'+(r*0.06)+'"/>'+
+    '<circle r="'+(r*0.78)+'" fill="none" stroke="#a8832f" stroke-width="'+(r*0.04)+'"/>'+ beads(r*0.88, 20, r*0.035, "#a8832f")+ ornament("star", r, "#a8832f");
+}
+function copperCoin(r){
+  var h=r*0.28;
+  return '<circle r="'+r+'" fill="url(#gCopper)" stroke="#6e3a12" stroke-width="'+(r*0.07)+'"/>'+
+    '<circle r="'+(r*0.75)+'" fill="none" stroke="#7a4216" stroke-width="'+(r*0.05)+'"/>'+
+    '<rect x="'+(-h)+'" y="'+(-h)+'" width="'+(2*h)+'" height="'+(2*h)+'" fill="#2b231a" stroke="#6e3a12" stroke-width="'+(r*0.05)+'"/>';
+}
+var DEFS = '<defs>'+
+  '<radialGradient id="gSilver" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d4d9dc"/><stop offset="1" stop-color="#8e969b"/></radialGradient>'+
+  '<radialGradient id="gGold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff5c9"/><stop offset=".45" stop-color="#e6c879"/><stop offset="1" stop-color="#a47b26"/></radialGradient>'+
+  '<radialGradient id="gCopper" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f3b98b"/><stop offset=".5" stop-color="#c0743a"/><stop offset="1" stop-color="#7a3f12"/></radialGradient>'+
+  '<linearGradient id="gBrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd089"/><stop offset=".5" stop-color="#c8a24a"/><stop offset="1" stop-color="#8a6a24"/></linearGradient>'+
+  '</defs>';
+function svgWrap(w,h,vb,inner){ return '<svg width="'+w+'" height="'+h+'" viewBox="'+vb+'">'+DEFS+inner+'</svg>'; }
+
+/* ---------- 1 · весы ---------- */
+var coins=[0,1,2,3].map(function(i){ return { i:i, loc:"tray", light:(i===LIGHT), wrong:false }; });
+var picking=false, step1done=false;
+var theta=0, vel=0, target=0, raf=null;
+var CX=170, CY=46, ARM=118;
+
+function renderScale(){
+  var t=theta*Math.PI/180, c=Math.cos(t), s=Math.sin(t);
+  var L={x:CX-ARM*c, y:CY-ARM*s}, R={x:CX+ARM*c, y:CY+ARM*s};
+  function pan(P, side){
+    var on=coins.filter(function(k){return k.loc===side;});
+    var n=on.length, g='<g transform="translate('+P.x.toFixed(1)+','+P.y.toFixed(1)+')">';
+    g+='<line x1="0" y1="0" x2="-38" y2="78" stroke="#a88a45" stroke-width="1.4"/><line x1="0" y1="0" x2="38" y2="78" stroke="#a88a45" stroke-width="1.4"/><line x1="0" y1="0" x2="0" y2="78" stroke="#a88a45" stroke-width="1.2" opacity=".6"/>';
+    on.forEach(function(k,j){ var x=(j-(n-1)/2)*21; g+='<g transform="translate('+x.toFixed(1)+',68)">'+silverCoin(10,ORN[k.i],false)+'</g>'; });
+    g+='<path d="M-46 78 Q0 104 46 78 Z" fill="url(#gBrass)" stroke="#6f5418" stroke-width="1.2"/>';
+    g+='<circle r="3.2" fill="#e6c879"/></g>';
+    return g;
+  }
+  var svg=DEFS+
+    '<path d="M118 206 L222 206 L204 192 L136 192 Z" fill="url(#gBrass)" stroke="#6f5418"/>'+
+    '<rect x="166" y="'+CY+'" width="8" height="148" rx="3" fill="url(#gBrass)" stroke="#6f5418"/>'+
+    '<path d="M150 22 A26 26 0 0 1 190 22" fill="none" stroke="#6f5418" stroke-width="2"/>'+
+    '<g transform="rotate('+theta.toFixed(2)+' '+CX+' '+CY+')">'+
+      '<line x1="'+CX+'" y1="'+CY+'" x2="'+CX+'" y2="'+(CY-30)+'" stroke="#e6c879" stroke-width="2.4" stroke-linecap="round"/>'+
+      '<rect x="'+(CX-ARM-4)+'" y="'+(CY-4)+'" width="'+(2*ARM+8)+'" height="8" rx="4" fill="url(#gBrass)" stroke="#6f5418"/>'+
+      '<circle cx="'+(CX-ARM)+'" cy="'+CY+'" r="5" fill="#e6c879" stroke="#6f5418"/><circle cx="'+(CX+ARM)+'" cy="'+CY+'" r="5" fill="#e6c879" stroke="#6f5418"/>'+
+    '</g>'+
+    pan(L,"L")+pan(R,"R")+
+    '<circle cx="'+CX+'" cy="'+CY+'" r="7" fill="#f0d68f" stroke="#6f5418"/>';
+  $("scale").innerHTML=svg;
+}
+function animateTo(t){
+  target=t;
+  if(reduceMotion){ theta=t; vel=0; renderScale(); return; }
+  if(raf) return;
+  var last=performance.now();
+  function step(now){
+    var dt=Math.min(0.033,(now-last)/1000); last=now;
+    var acc=-70*(theta-target)-7*vel; vel+=acc*dt; theta+=vel*dt;
+    renderScale();
+    if(Math.abs(theta-target)<0.05 && Math.abs(vel)<0.05){ theta=target; vel=0; renderScale(); raf=null; return; }
+    raf=requestAnimationFrame(step);
+  }
+  raf=requestAnimationFrame(step);
+}
+function renderTray(){
+  var box=$("tray"); box.innerHTML="";
+  coins.forEach(function(k){
+    var b=document.createElement("button");
+    b.className="coin"+(k.loc!=="tray"?" onpan":"")+(picking&&!k.wrong&&!step1done?" pickable":"")+(k.wrong?" wrong":"")+(step1done&&k.light?" light":"");
+    b.setAttribute("aria-label",T("Монета ")+(k.i+1));
+    var clipped = step1done && k.light;
+    b.innerHTML=svgWrap(52,52,"-27 -27 54 54", silverCoin(25,ORN[k.i],clipped))+
+      '<span class="num">'+T('№ {n}',{n:k.i+1})+'</span><span class="where">'+(k.loc==="L"?T("ЛЕВ"):T("ПРАВ"))+'</span>';
+    b.onclick=function(){ onCoin(k,b); };
+    box.appendChild(b);
+  });
+  var l=coins.filter(function(k){return k.loc==="L";}).length, r=coins.filter(function(k){return k.loc==="R";}).length;
+  $("weighBtn").disabled = step1done || !(l>0 && r>0);
+}
+function onCoin(k, el){
+  if(step1done) return;
+  if(picking){ choose(k, el); return; }
+  k.loc = k.loc==="tray" ? "L" : (k.loc==="L" ? "R" : "tray");
+  haptic("light");
+  renderTray(); renderScale();
+  $("scap").textContent=T("Нажми «Взвесить».");
+}
+$("weighBtn").onclick=function(){
+  var Lk=coins.filter(function(k){return k.loc==="L";}), Rk=coins.filter(function(k){return k.loc==="R";});
+  if(!Lk.length||!Rk.length) return;
+  state.weighings++; $("wCount").textContent=state.weighings;
+  function w(arr){ return arr.reduce(function(s,k){return s+(k.light?0.88:1);},0); }
+  var d=w(Rk)-w(Lk), t=0, cap="";
+  if(Lk.length!==Rk.length){ t = d>0 ? 14 : -14; cap=T("Где монет больше, та чаша и тяжелее. Клади поровну."); }
+  else if(Math.abs(d)<1e-6){ t=0; cap=T("Ровно. Серебра на чашах поровну."); }
+  else { t = d>0 ? 9 : -9; cap = d>0 ? T("Левая чаша легче.") : T("Правая чаша легче."); }
+  haptic("medium"); animateTo(t);
+  $("scap").textContent=cap;
+};
+$("pickBtn").onclick=function(){
+  if(step1done) return;
+  picking=!picking;
+  $("pickBtn").classList.toggle("on",picking);
+  $("pickBtn").textContent = picking ? T("Отмена") : T("Это обрезанная…");
+  $("trayTip").textContent = picking ? T("Тапни монету, которую считаешь обрезанной.") : T("Тапни монету — ляжет на левую чашу. Ещё раз — на правую, ещё — обратно.");
+  renderTray();
+};
+function choose(k, el){
+  if(k.wrong) return;
+  if(k.light){
+    step1done=true; picking=false; haptic("ok");
+    $("pickBtn").classList.remove("on"); $("pickBtn").textContent=T("Это обрезанная…"); $("pickBtn").disabled=true;
+    coins.forEach(function(c){c.loc="tray";}); animateTo(0); renderScale(); renderTray();
+    $("trayTip").textContent=""; $("scap").textContent=T("Обрезанная отложена.");
+    var extra = (state.pickMistakes===0 && state.weighings>0 && state.weighings<=2) ? T(" Два взвешивания — рука настоящего менялы.") : "";
+    msg("m1","ok",T("Верно: край срезан, серебра в ней меньше. Такую меняла не берёт.")+extra);
+    say("scalesWin");
+    $("next1").classList.remove("hidden");
+  } else {
+    k.wrong=true; state.pickMistakes++; haptic("error");
+    el.classList.add("shake");
+    picking=false; $("pickBtn").classList.remove("on"); $("pickBtn").textContent=T("Это обрезанная…");
+    $("trayTip").textContent=T("Тапни монету — ляжет на левую чашу. Ещё раз — на правую, ещё — обратно.");
+    setTimeout(renderTray, 380);
+    var left=coins.filter(function(c){return !c.wrong;}).length;
+    if(left===1) msg("m1","info",T("Полновесная. Осталась одна монета — она и есть обрезанная. Укажи её."));
+    else if(state.pickMistakes>=2){ msg("m1","bad",T("Полновесная. Совет менялы: положи две на две, потом одну на одну.")); say("scalesHint", true); }
+    else msg("m1","bad",T("Полновесная — весы не врут. Сравни ещё."));
+  }
+}
+$("next1").onclick=function(){ go(2); };
+
+/* ---------- 2 · счёт ---------- */
+var typed="";
+function renderPurse(){
+  var p=$("purse");
+  // связка: монеты с квадратной дыркой висят дугой на шнуре
+  var string='<path d="M-30 -16 Q0 22 30 -16" fill="none" stroke="#9c8a6a" stroke-width="1.6"/>', i;
+  for(i=0;i<5;i++){ var tt=(i+0.5)/5, x=-30+60*tt, y=-16+2*(1-tt)*tt*38; string+='<g transform="translate('+x.toFixed(1)+','+(y-1).toFixed(1)+')">'+copperCoin(8.5)+'</g>'; }
+  var others=[0,1,2,3].filter(function(j){return j!==LIGHT;});
+  p.innerHTML=
+    '<div class="item">'+svgWrap(46,46,"-23 -23 46 46",goldCoin(21))+T('динар ×1')+'</div>'+
+    '<div class="item">'+svgWrap(66,46,"-33 -23 66 46",'<g transform="translate(-19,2)">'+silverCoin(13,ORN[others[0]])+'</g><g transform="translate(19,2)">'+silverCoin(13,ORN[others[2]])+'</g><g transform="translate(0,-3)">'+silverCoin(13,ORN[others[1]])+'</g>')+T('дирхем ×3')+'</div>'+
+    '<div class="item">'+svgWrap(66,46,"-33 -23 66 46",string)+T('связка')+'<small>'+T('100 монет')+'</small></div>'+
+    '<div class="item off">'+svgWrap(46,46,"-23 -23 46 46",silverCoin(21,ORN[LIGHT],true))+T('обрезанная')+'<small>'+T('отложена')+'</small></div>';
+}
+function renderPad(){
+  var pad=$("pad"); pad.innerHTML="";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","C"].forEach(function(k){
+    var b=document.createElement("button"); b.className="btn"; b.textContent=k;
+    b.onclick=function(){
+      if(k==="⌫") typed=typed.slice(0,-1); else if(k==="C") typed=""; else if(typed.length<4) typed=(typed==="0"?"":typed)+k;
+      haptic("light"); showTyped();
+    };
+    pad.appendChild(b);
+  });
+}
+function showTyped(){ var n=parseInt(typed||"0",10); $("ans").textContent=typed||"0"; $("ansU").textContent=(window.ChachaI18n && ChachaI18n.lang!=="ru" && ChachaI18n.has("дирхем") ? (n===1?T("дирхем"):T("дирхемов")) : plural(n,"дирхем","дирхема","дирхемов")); }
+var step2done=false;
+$("sumBtn").onclick=function(){
+  if(step2done) return;
+  if(!typed){ toast(T("Набери число на счётах.")); return; }
+  var n=parseInt(typed,10);
+  if(n===25){
+    step2done=true; haptic("ok");
+    msg("m2","ok",T("Двадцать пять дирхемов. Верно: двадцать за динар, три дирхема и два за связку."));
+    say("countWin");
+    finish2(); return;
+  }
+  state.sumMistakes++; haptic("error");
+  if(state.sumMistakes===1) say("countHint", true);
+  var t;
+  if(n===26||n===27) t=T("Обрезанную ты отложил — её не считаем.");
+  else if(n===23) t=T("А связка? Медь — тоже деньги. Глянь на доску.");
+  else if(n>=100) t=T("В связке сто монет, но по доске она стоит два дирхема.");
+  else if(n>=3&&n<=8) t=T("Золото дороже серебра — глянь на доску.");
+  else if(n>=21&&n<=29) t=T("Почти. Сложи по доске: динар, дирхемы, связка.");
+  else t=T("Не сходится. Пересчитай по доске.");
+  if(state.sumMistakes>=3){
+    step2done=true; state.sumRevealed=true;
+    msg("m2","info",T("Смотри: 20 за динар + 3 дирхема + 2 за связку = 25 дирхемов. Запишем так."));
+    typed="25"; showTyped(); finish2(); return;
+  }
+  msg("m2","bad",t);
+};
+function finish2(){ $("sumBtn").disabled=true; $("pad").querySelectorAll("button").forEach(function(b){b.disabled=true;}); $("next2").classList.remove("hidden"); }
+$("next2").onclick=function(){ go(3); };
+
+/* ---------- 3 · расписка ---------- */
+var OPTS=[
+  {id:"seal",  ic:"seal", t:T("Печать лавки"),        d:T("Оттиск на воске. Подделать трудно.")},
+  {id:"signs", ic:"eye", t:T("Приметы караванщика"),  d:T("Высокий, борода с проседью, шрам на левой руке.")},
+  {id:"name",  ic:"book", t:T("Имя караванщика"),      d:T("Его зовут Бахрам.")},
+  {id:"word",  ic:"key", t:T("Тайное слово"),         d:T("Его знают двое: караванщик и твой компаньон. На бумаге его нет.")}
+];
+(function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } })(OPTS);
+function renderOpts(){
+  var box=$("opts"); box.innerHTML="";
+  OPTS.forEach(function(o){
+    var b=document.createElement("button");
+    b.className="opt"+(state.tried.indexOf(o.id)>=0?" failed":"");
+    b.innerHTML='<span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/ui/icons.svg#i-'+o.ic+'"/></svg></span><span><b>'+o.t+'</b><span>'+o.d+'</span></span>';
+    b.onclick=function(){ pickOpt(o); };
+    box.appendChild(b);
+  });
+}
+function pickOpt(o){
+  haptic("light");
+  if(o.id==="word"){ say("word"); $("optsBox").classList.add("hidden"); $("wordBox").classList.remove("hidden"); $("wordBox").classList.add("fade"); $("noteProt").innerHTML=T("<i>Защита:</i> тайное слово — на бумаге его нет"); setTimeout(function(){ try{$("word").focus();}catch(e){} },50); return; }
+  if(state.tried.indexOf(o.id)<0) state.tried.push(o.id);
+  $("noteProt").innerHTML=T("<i>Защита:</i> ")+o.t.toLowerCase();
+  kashgar(o.id);
+}
+[T("гранат"),T("полынь"),T("звезда")].forEach(function(w){
+  var c=document.createElement("button"); c.className="chip"; c.textContent=w;
+  c.onclick=function(){ $("word").value=w; haptic("light"); };
+  $("chips").appendChild(c);
+});
+$("wordBack").onclick=function(){ $("wordBox").classList.add("hidden"); $("optsBox").classList.remove("hidden"); $("noteProt").innerHTML=T("<i>Защита: …</i>"); };
+$("sealBtn").onclick=function(){
+  var w=($("word").value||"").replace(/\s+/g," ").trim();
+  w=w.replace(/[^0-9A-Za-zА-Яа-яЁёЎўҚқҒғҲҳʻʼ'’\- ]/g,"").slice(0,24).trim();
+  if(w.length<2){ toast(T("Нужно слово — хоть одно.")); haptic("warning"); return; }
+  state.word=w; try{ $("word").blur(); }catch(e){}
+  kashgar("word");
+};
+
+/* ---------- Кашгар ---------- */
+var SCENES={
+  seal: { lines:[T("Первым к компаньону приходит вор — расписку он стащил на стоянке."), T("Печать на месте, воск целый."), T("Компаньон отсчитывает двадцать пять дирхемов… вору.")],
+          verdict:T("Печать доказывает, что бумага твоя. Но не то, что её принёс хозяин.") },
+  signs:{ lines:[T("Первым к компаньону приходит вор — расписку он стащил на стоянке."), T("Высокий, борода с проседью. Шрам? Рукав длинный — не разглядеть."), T("Серебро уходит вору.")],
+          verdict:T("Приметы подходят многим. В караване таких бород — десяток.") },
+  name: { lines:[T("Первым к компаньону приходит вор — расписку он стащил на стоянке."), T("— Я Бахрам, — говорит вор."), T("Серебро уходит вору.")],
+          verdict:T("Имя может назвать любой.") }
+};
+function kashgar(id){
+  $("s3").classList.add("hidden");
+  var s4=$("s4"); s4.classList.remove("hidden"); s4.classList.remove("fade"); void s4.offsetWidth; s4.classList.add("fade");
+  var box=$("sceneLines"); box.innerHTML=""; var v=$("verdict"); v.className="verdict"; v.textContent="";
+  $("retryBtn").classList.add("hidden");
+  var lines, good=(id==="word");
+  if(good){
+    lines=[T("Первым к компаньону приходит вор — расписку он стащил на стоянке."), T("— Назови слово, — говорит компаньон."), T("Вор молчит. И уходит ни с чем."),
+           T("Через день приходит Бахрам: «{w}».",{w:state.word}), T("Компаньон отсчитывает двадцать пять дирхемов.")];
+  } else lines=SCENES[id].lines;
+  var delay = reduceMotion ? 0 : 900;
+  lines.forEach(function(t,i){
+    var p=document.createElement("p"); p.className="line"+(t.charAt(0)==="—"||t.indexOf("«")>=0?" say":""); p.textContent=t; box.appendChild(p);
+    setTimeout(function(){ p.classList.add("in"); }, 150+i*delay);
+  });
+  setTimeout(function(){
+    if(good){
+      v.className="verdict good in"; v.textContent=T("Серебро прошло пустыню и ни разу не лежало в тюке.");
+      setTimeout(function(){ say("win"); }, reduceMotion?0:700);
+      haptic("ok");
+      setTimeout(function(){ $("final").classList.remove("hidden"); $("final").classList.add("fade"); setSteps(4); $("final").scrollIntoView({behavior:"smooth",block:"center"}); }, reduceMotion?0:900);
+    } else {
+      v.className="verdict bad in"; v.textContent=SCENES[id].verdict; haptic("error");
+      say("thief", true);
+      $("retryBtn").classList.remove("hidden");
+    }
+  }, 150+lines.length*delay);
+  s4.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("retryBtn").onclick=function(){
+  $("s4").classList.add("hidden"); $("s3").classList.remove("hidden");
+  $("noteProt").innerHTML=T("<i>Защита: …</i>"); renderOpts();
+  $("s3").scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+/* ---------- шаги ---------- */
+function setSteps(n){
+  var sp=$("steps").children;
+  for(var i=0;i<sp.length;i++){ sp[i].className = (i+1<n) ? "done" : (i+1===n ? "on" : ""); }
+}
+function go(n){
+  ["s1","s2","s3","s4"].forEach(function(id){ $(id).classList.add("hidden"); });
+  var el=$("s"+n); el.classList.remove("hidden"); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
+  setSteps(n);
+  if(n===2){ renderPurse(); renderPad(); showTyped(); say("count"); }
+  if(n===3){ renderOpts(); say("note"); }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- результат боту ---------- */
+var sent=false;
+$("closeBtn").onclick=function(){
+  if(sent) return; sent=true;
+  var payload={ app:"lavka", solved:true, via_reveal:state.sumRevealed,
+    hints: state.pickMistakes + (state.sumRevealed ? 0 : state.sumMistakes),
+    weighings: state.weighings, tried: state.tried, word: state.word, key:"invisible_goods" };
+  var data=JSON.stringify(payload);
+  if(tg && tg.sendData){
+    try{ tg.sendData(data); setTimeout(function(){ try{tg.close();}catch(e){} }, 900); return; }
+    catch(e){}
+  }
+  window.__lavkaResult=payload;
+  toast(T("Лавка закрыта. Вернись в чат и напиши «готово»."));
+  console.log("sendData ->", data);
+};
+
+/* ---------- init ---------- */
+if(tg){ try{ tg.ready(); tg.expand(); if(tg.setHeaderColor) tg.setHeaderColor("#1c1814"); if(tg.setBackgroundColor) tg.setBackgroundColor("#1c1814"); }catch(e){} }
+setSndLabel();
+$("snd").onclick=function(){ soundOn=!soundOn; try{ localStorage.setItem("lavka_sound", soundOn?"1":"0"); }catch(e){} if(!soundOn && curAudio){ try{curAudio.pause();}catch(e){} $("voice").classList.remove("live"); } setSndLabel(); haptic("light"); };
+renderScale(); renderTray();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 32" width="104" height="32">
+<title>Маркеры артефактов: обычный, редкий, легендарный</title>
+<symbol id="m-common" viewBox="0 0 32 32"><path d="M16 4L28 16 16 28 4 16Z" fill="#f5e9d3" stroke="#7d6246" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 12L20 16 16 20 12 16Z" fill="#b5832a"/></symbol>
+<symbol id="m-rare" viewBox="0 0 32 32"><path d="M16 3L29 16 16 29 3 16Z" fill="#2e7d88" stroke="#cf9d42" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 8.5L23.5 16 16 23.5 8.5 16Z" fill="none" stroke="#e6c879" stroke-width="1"/><circle cx="16" cy="16" r="2.2" fill="#e6c879"/></symbol>
+<symbol id="m-legend" viewBox="0 0 32 32"><path d="M16 1.5L30.5 16 16 30.5 1.5 16Z" fill="#143742" stroke="#cf9d42" stroke-width="2" stroke-linejoin="round"/><path d="M16 5.5L26.5 16 16 26.5 5.5 16Z" fill="none" stroke="#e6c879" stroke-width=".8"/><path d="M16 10 17.76 11.76 20.24 11.76 20.24 14.24 22 16 20.24 17.76 20.24 20.24 17.76 20.24 16 22 14.24 20.24 11.76 20.24 11.76 17.76 10 16 11.76 14.24 11.76 11.76 14.24 11.76Z" fill="#e6c879"/></symbol>
+<use href="#m-common" x="0" width="32" height="32"/><use href="#m-rare" x="36" width="32" height="32"/><use href="#m-legend" x="72" width="32" height="32"/>
+</svg>

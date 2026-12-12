@@ -11,6 +11,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Чутьё странника</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n.en.js"></script>
 <style>
   :root{ --bg:#14131f; --ink:#ece6d8; --muted:#9a93a8; --gold:#f0c463; --line:#3a374e; --hot:#e0533a; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -57,6 +59,7 @@
   <button class="btn ghost hidden" id="testBtn">🧪 Тест без GPS</button>
 
 <script>
+var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
 (function(){
   const tg = window.Telegram && window.Telegram.WebApp;
   try{ tg && tg.ready(); tg && tg.expand(); }catch(e){}
@@ -68,11 +71,11 @@
     lng:    parseFloat(p.get('lng'))    || 69.2360,
     arrive: parseFloat(p.get('arrive')) || 15,   // радиус «нашёл», м (GPS-приоритет)
     cold:   parseFloat(p.get('cold'))   || 60,   // дальше — «холодно», м
-    name:   p.get('name') || 'знак',
+    name:   p.get('name') || T('знак'),
     seg:    p.get('seg')  || 'p1b07_wanderer_01',
     test:   p.get('test') === '1'
   };
-  document.getElementById('sub').textContent = 'Ищем: ' + CFG.name;
+  document.getElementById('sub').textContent = T('Ищем: {n}',{n:CFG.name});
 
   const orb=document.getElementById('orb'), glow=document.getElementById('glow'),
         label=document.getElementById('label'), distEl=document.getElementById('dist'),
@@ -101,7 +104,7 @@
   // d — расстояние в метрах
   function update(d){
     if(arrived) return;
-    distEl.textContent = '≈ ' + Math.round(d) + ' м';
+    distEl.textContent = T('≈ {d} м',{d:Math.round(d)});
     if(d <= CFG.arrive){ return found('gps'); }
 
     const warmth = clamp01((CFG.cold - d) / (CFG.cold - CFG.arrive)); // 0 холодно … 1 горячо
@@ -111,8 +114,8 @@
     orb.style.boxShadow = `0 0 ${10+warmth*60}px ${warmth*8}px ${col}`;
     label.style.color = col;
 
-    let txt='ХОЛОДНО';
-    if(warmth>0.85) txt='ГОРЯЧО!'; else if(warmth>0.6) txt='ТЕПЛО'; else if(warmth>0.35) txt='ТЕПЛЕЕ'; else if(warmth>0.12) txt='ПРОХЛАДНО';
+    let txt=T('ХОЛОДНО');
+    if(warmth>0.85) txt=T('ГОРЯЧО!'); else if(warmth>0.6) txt=T('ТЕПЛО'); else if(warmth>0.35) txt=T('ТЕПЛЕЕ'); else if(warmth>0.12) txt=T('ПРОХЛАДНО');
     label.textContent = txt;
 
     const interval = Math.round(1800 - warmth*(1800-320)); // пульс чаще к цели
@@ -128,8 +131,8 @@
     orb.classList.remove('pulsing');
     glow.style.opacity='.9'; glow.style.background='radial-gradient(circle at 50% 45%, var(--hot), transparent 72%)';
     orb.style.boxShadow='0 0 70px 10px var(--hot)';
-    label.textContent='ВОТ ОНО'; label.classList.add('ok'); label.style.color='';
-    hint.innerHTML='Ты у цели. Теперь <b>найди знак глазами</b> и сфотографируй его в боте.';
+    label.textContent=T('ВОТ ОНО'); label.classList.add('ok'); label.style.color='';
+    hint.innerHTML=T('Ты у цели. Теперь <b>найди знак глазами</b> и сфотографируй его в боте.');
     distEl.textContent=''; sim.classList.add('hidden'); honorBtn.classList.add('hidden');
     foundBtn.classList.remove('hidden');
     try{ tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); }catch(e){}
@@ -139,7 +142,7 @@
     const payload = JSON.stringify({ ok:true, found:true, seg:CFG.seg, how:'arrived' });
     try{ if(tg && tg.sendData){ tg.sendData(payload); return; } }catch(e){}
     // фолбэк вне Telegram
-    alert('Готово (вне Telegram): '+payload);
+    alert(T('Готово (вне Telegram): ')+payload);
   });
   honorBtn.addEventListener('click', ()=> found('honor'));
 
@@ -150,20 +153,20 @@
   function startSim(){
     testBtn.classList.add('hidden'); honorBtn.classList.add('hidden');
     sim.classList.remove('hidden');
-    hint.textContent='Тест-режим: двигай ползунок — это «расстояние до цели».';
+    hint.textContent=T('Тест-режим: двигай ползунок — это «расстояние до цели».');
     update(parseFloat(sim.value));
     sim.oninput = ()=> update(parseFloat(sim.value));
   }
   function startGPS(){
     testBtn.classList.remove('hidden');     // всегда оставить выход в тест
-    hint.textContent='Разреши доступ к геолокации и иди на тепло.';
+    hint.textContent=T('Разреши доступ к геолокации и иди на тепло.');
     navigator.geolocation.watchPosition(
       pos=>{
         const d = haversine(pos.coords.latitude,pos.coords.longitude, CFG.lat,CFG.lng);
-        if(pos.coords.accuracy>35) distEl.textContent='≈ '+Math.round(d)+' м · сигнал слабый';
+        if(pos.coords.accuracy>35) distEl.textContent=T('≈ {d} м · сигнал слабый',{d:Math.round(d)});
         update(d);
       },
-      err=>{ hint.innerHTML='GPS недоступен. Если ты у места — кнопка ниже; или жми «Тест без GPS».';
+      err=>{ hint.innerHTML=T('GPS недоступен. Если ты у места — кнопка ниже; или жми «Тест без GPS».');
              label.textContent='—'; honorBtn.classList.remove('hidden'); },
       { enableHighAccuracy:true, maximumAge:1000, timeout:20000 }
     );

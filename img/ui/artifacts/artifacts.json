@@ -1,0 +1,322 @@
+{
+ "version": 1,
+ "status": "черновик — на утверждение Марии",
+ "date": "2026-12-10",
+ "rarity": {
+  "common": "обычный",
+  "rare": "редкий",
+  "legend": "легендарный"
+ },
+ "stars": {
+  "max": 5,
+  "finds_for_star": [
+   1,
+   2,
+   4,
+   7,
+   12
+  ],
+  "note": "повторная находка того же предмета поднимает звёзды; пороги — предложение"
+ },
+ "placement_rules": [
+  "не ближе 150 м к Последней двери и к любому секрету",
+  "не на гексах точек маршрута: не ближе 60 м к точке",
+  "не на территории мечетей, кладбищ и святых мест",
+  "координаты ставит Мария, в этом файле их нет"
+ ],
+ "sets": [
+  {
+   "id": "lavka",
+   "name": "Лавка менялы",
+   "line": "Всё, чем взвешивают, считают и скрепляют слово.",
+   "reward": "Печать менялы на карте пути",
+   "items": [
+    "coin",
+    "weight",
+    "purse",
+    "scales",
+    "seal-ring"
+   ]
+  },
+  {
+   "id": "koshin",
+   "name": "Мастерская изразца",
+   "line": "Глина, глазурь и циркуль — из них растёт гирих.",
+   "reward": "Бирюзовая рамка для карты пути",
+   "items": [
+    "tile-star",
+    "glaze-jar",
+    "brush",
+    "shard",
+    "compass"
+   ]
+  },
+  {
+   "id": "karvon",
+   "name": "Караван",
+   "line": "Вещи тех, кто шёл через Чач с шёлком.",
+   "reward": "Строка Абу Бакра о дороге",
+   "items": [
+    "bell",
+    "khurjun",
+    "silk",
+    "astrolabe"
+   ]
+  },
+  {
+   "id": "chorsu",
+   "name": "Базар Чорсу",
+   "line": "Хлеб, гранаты и узоры круглого базара.",
+   "reward": "Печать пекаря на карте пути",
+   "items": [
+    "non",
+    "pomegranate",
+    "chekich",
+    "duppi",
+    "suzani"
+   ]
+  },
+  {
+   "id": "suv",
+   "name": "Вода и арыки",
+   "line": "Город жив, пока по арыкам течёт вода.",
+   "reward": "Голубая нить арыка на карте пути",
+   "items": [
+    "kumgan",
+    "ladle",
+    "mulberry",
+    "chigir"
+   ]
+  },
+  {
+   "id": "tun",
+   "name": "Ночь хранителя",
+   "line": "Вещи Абу Бакра. Их оставляют тем, кто дошёл.",
+   "reward": "Строка Абу Бакра и золотая кайма карточки",
+   "items": [
+    "piala",
+    "teapot",
+    "flint",
+    "key-ring"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "coin",
+   "name": "Монета Чача",
+   "line": "Квадратное окошко — чтобы нанизать на шнур. Так носили деньги в старом Чаче.",
+   "rarity": "common",
+   "set": "lavka",
+   "file": "img/ui/artifacts/art-coin.svg"
+  },
+  {
+   "id": "weight",
+   "name": "Гиря-восьмигранник",
+   "line": "Бронзовая гирька. По ней сверяли честный вес — и честное слово.",
+   "rarity": "common",
+   "set": "lavka",
+   "file": "img/ui/artifacts/art-weight.svg"
+  },
+  {
+   "id": "purse",
+   "name": "Кошель со шнурком",
+   "line": "Пустой. Кто-то уже расплатился и ушёл.",
+   "rarity": "common",
+   "set": "lavka",
+   "file": "img/ui/artifacts/art-purse.svg"
+  },
+  {
+   "id": "scales",
+   "name": "Весы менялы",
+   "line": "Чаши стоят ровно. Значит, сегодня никто не обманут.",
+   "rarity": "rare",
+   "set": "lavka",
+   "file": "img/ui/artifacts/art-scales.svg"
+  },
+  {
+   "id": "seal-ring",
+   "name": "Перстень менялы",
+   "line": "Звезда на камне вместо подписи. Им скрепляли сделку, которую нельзя забыть.",
+   "rarity": "legend",
+   "set": "lavka",
+   "file": "img/ui/artifacts/art-seal-ring.svg"
+  },
+  {
+   "id": "tile-star",
+   "name": "Звёздный изразец",
+   "line": "Восемь лучей, два квадрата. Из таких звёзд складывают целую стену.",
+   "rarity": "common",
+   "set": "koshin",
+   "file": "img/ui/artifacts/art-tile-star.svg"
+  },
+  {
+   "id": "glaze-jar",
+   "name": "Горшочек глазури",
+   "line": "Бирюза ещё жидкая. Обожжёшь — станет небом на куполе.",
+   "rarity": "common",
+   "set": "koshin",
+   "file": "img/ui/artifacts/art-glaze-jar.svg"
+  },
+  {
+   "id": "brush",
+   "name": "Кисть мастера",
+   "line": "Тростник и козий волос. Кобальт на кончике ещё не высох.",
+   "rarity": "common",
+   "set": "koshin",
+   "file": "img/ui/artifacts/art-brush.svg"
+  },
+  {
+   "id": "shard",
+   "name": "Черепок с кобальтом",
+   "line": "Кусок разбитой плитки. Завиток обрывается — остальное ищи сам.",
+   "rarity": "rare",
+   "set": "koshin",
+   "file": "img/ui/artifacts/art-shard.svg"
+  },
+  {
+   "id": "compass",
+   "name": "Циркуль чертёжника",
+   "line": "Одна ножка стоит на месте, другая чертит звезду. Так начинается гирих.",
+   "rarity": "legend",
+   "set": "koshin",
+   "file": "img/ui/artifacts/art-compass.svg"
+  },
+  {
+   "id": "bell",
+   "name": "Караванный колокольчик",
+   "line": "Звенел на шее верблюда, чтобы караван не потерялся в пыли.",
+   "rarity": "common",
+   "set": "karvon",
+   "file": "img/ui/artifacts/art-bell.svg"
+  },
+  {
+   "id": "khurjun",
+   "name": "Хурджун",
+   "line": "Перемётная сума на две стороны. Тяжесть делят поровну.",
+   "rarity": "common",
+   "set": "karvon",
+   "file": "img/ui/artifacts/art-khurjun.svg"
+  },
+  {
+   "id": "silk",
+   "name": "Моток шёлка",
+   "line": "Нить пришла издалека и ещё пойдёт дальше. Шёлковый путь шёл через Чач.",
+   "rarity": "rare",
+   "set": "karvon",
+   "file": "img/ui/artifacts/art-silk.svg"
+  },
+  {
+   "id": "astrolabe",
+   "name": "Астролябия",
+   "line": "Медный круг со звёздами. С ним караван находил дорогу ночью.",
+   "rarity": "legend",
+   "set": "karvon",
+   "file": "img/ui/artifacts/art-astrolabe.svg"
+  },
+  {
+   "id": "non",
+   "name": "Тандырная лепёшка",
+   "line": "Узор в середине ставят чекичем — у каждого пекаря свой.",
+   "rarity": "common",
+   "set": "chorsu",
+   "file": "img/ui/artifacts/art-non.svg"
+  },
+  {
+   "id": "pomegranate",
+   "name": "Гранат",
+   "line": "Тяжёлый, с короной. Внутри зёрен больше, чем дней в году.",
+   "rarity": "common",
+   "set": "chorsu",
+   "file": "img/ui/artifacts/art-pomegranate.svg"
+  },
+  {
+   "id": "chekich",
+   "name": "Чекич",
+   "line": "Хлебная печать из гвоздей. Ею пекарь подписывает лепёшку без слов.",
+   "rarity": "rare",
+   "set": "chorsu",
+   "file": "img/ui/artifacts/art-chekich.svg"
+  },
+  {
+   "id": "duppi",
+   "name": "Тюбетейка",
+   "line": "Четыре грани, белые перчики на чёрном. По узору узнают, из какой махалли.",
+   "rarity": "rare",
+   "set": "chorsu",
+   "file": "img/ui/artifacts/art-duppi.svg"
+  },
+  {
+   "id": "suzani",
+   "name": "Лоскут сюзане",
+   "line": "Красное солнце и четыре малых. Вышивали годами — к свадьбе.",
+   "rarity": "legend",
+   "set": "chorsu",
+   "file": "img/ui/artifacts/art-suzani.svg"
+  },
+  {
+   "id": "kumgan",
+   "name": "Кумган",
+   "line": "Медный кувшин с длинным носиком. Вода из него льётся тонкой струйкой.",
+   "rarity": "common",
+   "set": "suv",
+   "file": "img/ui/artifacts/art-kumgan.svg"
+  },
+  {
+   "id": "ladle",
+   "name": "Медный ковш",
+   "line": "Черпали из арыка — холодную, утреннюю.",
+   "rarity": "common",
+   "set": "suv",
+   "file": "img/ui/artifacts/art-ladle.svg"
+  },
+  {
+   "id": "mulberry",
+   "name": "Лист тутовника",
+   "line": "Тутовник растёт у арыков. Его листьями кормили шелкопряда.",
+   "rarity": "rare",
+   "set": "suv",
+   "file": "img/ui/artifacts/art-mulberry.svg"
+  },
+  {
+   "id": "chigir",
+   "name": "Чигирь",
+   "line": "Колесо с кувшинами поднимало воду из реки на поля. Скрип был слышен издалека.",
+   "rarity": "legend",
+   "set": "suv",
+   "file": "img/ui/artifacts/art-chigir.svg"
+  },
+  {
+   "id": "piala",
+   "name": "Пиала",
+   "line": "Синий узор хлопка. Чай наливают на донышко — чтобы гость попросил ещё.",
+   "rarity": "common",
+   "set": "tun",
+   "file": "img/ui/artifacts/art-piala.svg"
+  },
+  {
+   "id": "teapot",
+   "name": "Медный чайник",
+   "line": "Тёплый бок, закопчённое дно. Ночью у хранителя всегда есть чай.",
+   "rarity": "common",
+   "set": "tun",
+   "file": "img/ui/artifacts/art-teapot.svg"
+  },
+  {
+   "id": "flint",
+   "name": "Огниво",
+   "line": "Сталь, кремень и одна искра. Так зажигают фонарь, когда спичек ещё нет.",
+   "rarity": "rare",
+   "set": "tun",
+   "file": "img/ui/artifacts/art-flint.svg"
+  },
+  {
+   "id": "key-ring",
+   "name": "Кольцо для ключей",
+   "line": "Кольцо пустое. Ключи ещё в пути.",
+   "rarity": "legend",
+   "set": "tun",
+   "file": "img/ui/artifacts/art-key-ring.svg"
+  }
+ ]
+}

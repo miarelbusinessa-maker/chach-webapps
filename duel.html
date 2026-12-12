@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Хранители Чача — Дуэль внимания</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n.en.js"></script>
 <style>
   :root{--cream:#efe6d5;--ink:#2a2118;--brick:#B5651D;--brick-d:#8a4e16;
         --maj:#1f6f8b;--maj-d:#16566c;--gold:#c8a24a;--ok:#2e8b57;--bad:#b04a3a;}
@@ -71,6 +73,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
+var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
 /* ---------- мотив изразца: 8-конечная звезда + «бутон» ---------- */
 function starPath(cx,cy,R,r,pts){
   let p="", n=pts*2;
@@ -122,8 +125,8 @@ function tap(i, el){
   attempts++; erosion+=EROS[Math.min(attempts-1,2)]; setEros();
   el.classList.add('miss'); setTimeout(()=>el.classList.remove('miss'),360);
   if(attempts>=2) $('showAns').disabled=false;
-  toast(attempts===1 ? 'Не этот. Все одинаковы — ищи тот, что выбивается.'
-                     : 'Смотри на бутон сверху, на сердцевину, на углы. Один — не такой.');
+  toast(attempts===1 ? T('Не этот. Все одинаковы — ищи тот, что выбивается.')
+                     : T('Смотри на бутон сверху, на сердцевину, на углы. Один — не такой.'));
 }
 
 function revealOdd(){
@@ -133,13 +136,13 @@ function revealOdd(){
 
 function win(viaReveal){
   if(viaReveal){ done=true; revealOdd(); }
-  const hint = {invert:'перевёрнут', mark:'помечен клеймом мастера', nocenter:'пуст в сердцевине'}[oddKind];
-  $('rule').innerHTML='Вот он — <b>'+hint+'</b>. Один на сотню.';
+  const hint = {invert:T('перевёрнут'), mark:T('помечен клеймом мастера'), nocenter:T('пуст в сердцевине')}[oddKind];
+  $('rule').innerHTML=T('Вот он — <b>{h}</b>. Один на сотню.',{h:hint});
   const r=$('result'); r.className='result show ok';
   $('resText').textContent = viaReveal
-    ? 'Вот он, отмеченный. В другой раз не торопись отвести взгляд — зоркость не в скорости, а в том, чтобы остановиться там, где спешат все.'
-    : 'Ты увидел. Сотня глаз скользнула мимо, а твой — остановился. Зоркость не в скорости — в внимании. Сегодня оно при тебе.';
-  $('resKey').textContent = viaReveal ? '⚡ Заряд внимания (со стиранием)' : '⚡ +Заряд внимания: зоркий глаз';
+    ? T('Вот он, отмеченный. В другой раз не торопись отвести взгляд — зоркость не в скорости, а в том, чтобы остановиться там, где спешат все.')
+    : T('Ты увидел. Сотня глаз скользнула мимо, а твой — остановился. Зоркость не в скорости — в внимании. Сегодня оно при тебе.');
+  $('resKey').textContent = viaReveal ? T('⚡ Заряд внимания (со стиранием)') : T('⚡ +Заряд внимания: зоркий глаз');
   setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),250);
   sendResult(viaReveal);
 }
@@ -149,8 +152,8 @@ function sendResult(viaReveal){
   const payload={app:'duel', solved:true, via_reveal:viaReveal, hints:attempts,
                  task:'attention_duel', found:oddKind, erosion:erosion, key:'sharp_eye'};
   const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg&&tg.sendData){ try{ tg.sendData(JSON.stringify(payload)); setTimeout(()=>tg.close(),900);}catch(e){ toast('Отправлено боту (эмуляция)'); } }
-  else { toast('Результат боту: '+JSON.stringify(payload)); console.log('sendData ->',payload); }
+  if(tg&&tg.sendData){ try{ tg.sendData(JSON.stringify(payload)); setTimeout(()=>tg.close(),900);}catch(e){ toast(T('Отправлено боту (эмуляция)')); } }
+  else { toast(T('Результат боту: ')+JSON.stringify(payload)); console.log('sendData ->',payload); }
 }
 
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand();}

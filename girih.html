@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Хранители Чача — Построй гирих</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n.en.js"></script>
 <style>
   :root{
     --cream:#efe6d5; --ink:#2a2118; --brick:#B5651D; --brick-d:#8a4e16;
@@ -86,6 +88,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
+var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
 const CX=180, CY=180, R=132, N=8;
 // узлы по кругу, 0 сверху, по часовой
 const nodes=[];
@@ -140,7 +143,7 @@ function highlight(){
   }
   // правило открывается после двух ведомых рёбер
   const rule=document.getElementById('rule');
-  if(step===2 && !hintForce){ rule.innerHTML='Правило мастера: <b>соединяй каждый третий узел</b>. Дальше — сам.'; }
+  if(step===2 && !hintForce){ rule.innerHTML=T('Правило мастера: <b>соединяй каждый третий узел</b>. Дальше — сам.'); }
 }
 
 function drawEdge(a,b,gold){
@@ -162,7 +165,7 @@ function tap(n){
   if(n===expected){
     drawEdge(PATH[step], n, false);
     step++;
-    document.getElementById('prog').textContent=step+' / '+STEPS+' линий';
+    document.getElementById('prog').textContent=T('{a} / {b} линий',{a:step,b:STEPS});
     hintForce=false;
     if(step>=STEPS){ complete(false); } else { highlight(); }
   } else {
@@ -172,8 +175,8 @@ function tap(n){
     const g=document.querySelector('.node[data-i="'+n+'"]');
     if(g){ g.classList.add('shake'); setTimeout(()=>g.classList.remove('shake'),420); }
     if(attempts>=2){ hintForce=true; document.getElementById('showAns').disabled=false; }
-    toast(attempts===1 ? 'Не тот узел. Отсчитай: пропусти два, соедини третий.'
-                       : 'Смотри — золотом горит верный узел.');
+    toast(attempts===1 ? T('Не тот узел. Отсчитай: пропусти два, соедини третий.')
+                       : T('Смотри — золотом горит верный узел.'));
     highlight();
   }
 }
@@ -194,16 +197,16 @@ function finishStar(){
 function complete(viaReveal){
   if(done) return; done=true;
   finishStar();
-  document.getElementById('rule').innerHTML='Восьмиконечная звезда — сердце гириха.';
-  document.getElementById('prog').textContent=STEPS+' / '+STEPS+' линий';
+  document.getElementById('rule').innerHTML=T('Восьмиконечная звезда — сердце гириха.');
+  document.getElementById('prog').textContent=T('{a} / {b} линий',{a:STEPS,b:STEPS});
   const r=document.getElementById('result'), t=document.getElementById('resText'), k=document.getElementById('resKey');
   r.className='result show ok';
   if(!viaReveal){
-    t.textContent='Ты не нарисовал звезду — ты её построил, как строили шестьсот лет назад: из точек и одного правила. Теперь у любого портала ты будешь видеть не украшение, а чертёж.';
-    k.textContent='🔑 Ключ получен: Правило формы';
+    t.textContent=T('Ты не нарисовал звезду — ты её построил, как строили шестьсот лет назад: из точек и одного правила. Теперь у любого портала ты будешь видеть не украшение, а чертёж.');
+    k.textContent=T('🔑 Ключ получен: Правило формы');
   } else {
-    t.textContent='Вот она, целиком. Запомни правило, которое её держит: каждый третий узел. Узор — это не картинка, а закон. Теперь ты его знаешь.';
-    k.textContent='🔑 Ключ получен: Правило формы (со стиранием)';
+    t.textContent=T('Вот она, целиком. Запомни правило, которое её держит: каждый третий узел. Узор — это не картинка, а закон. Теперь ты его знаешь.');
+    k.textContent=T('🔑 Ключ получен: Правило формы (со стиранием)');
   }
   setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),300);
   sendResult(viaReveal);
@@ -216,7 +219,7 @@ document.getElementById('showAns').onclick=()=>{
   (function next(){
     if(i>=STEPS){ complete(true); return; }
     drawEdge(PATH[i], PATH[i+1], true); i++; step=i;
-    document.getElementById('prog').textContent=step+' / '+STEPS+' линий';
+    document.getElementById('prog').textContent=T('{a} / {b} линий',{a:step,b:STEPS});
     setTimeout(next,180);
   })();
 };
@@ -227,13 +230,13 @@ function sendResult(viaReveal){
   const payload={app:'girih', solved:true, via_reveal:viaReveal, hints:attempts,
                  task:'master_build_girih', attempts:attempts, erosion:erosion, key:'rule_of_form'};
   const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg&&tg.sendData){ try{ tg.sendData(JSON.stringify(payload)); setTimeout(()=>tg.close(),900);}catch(e){ toast('Отправлено боту (эмуляция)'); } }
-  else { toast('Результат боту: '+JSON.stringify(payload)); console.log('sendData ->',payload); }
+  if(tg&&tg.sendData){ try{ tg.sendData(JSON.stringify(payload)); setTimeout(()=>tg.close(),900);}catch(e){ toast(T('Отправлено боту (эмуляция)')); } }
+  else { toast(T('Результат боту: ')+JSON.stringify(payload)); console.log('sendData ->',payload); }
 }
 
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand();}
 buildBoard();
-document.getElementById('prog').textContent='0 / '+STEPS+' линий';
+document.getElementById('prog').textContent=T('{a} / {b} линий',{a:0,b:STEPS});
 </script>
 </body>
 </html>

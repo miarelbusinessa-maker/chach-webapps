@@ -1,0 +1,59 @@
+/* Хранители Чача — общие токены и шрифты.
+   Источник: ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §2–3. Новых цветов сюда не добавлять. */
+
+@font-face{font-family:"Alegreya"; font-weight:500; font-style:normal; font-display:swap; src:url("../fonts/web/Alegreya-500.woff2") format("woff2");}
+@font-face{font-family:"Alegreya"; font-weight:700; font-style:normal; font-display:swap; src:url("../fonts/web/Alegreya-700.woff2") format("woff2");}
+@font-face{font-family:"Alegreya"; font-weight:800; font-style:normal; font-display:swap; src:url("../fonts/web/Alegreya-800.woff2") format("woff2");}
+@font-face{font-family:"PT Sans"; font-weight:400; font-style:normal; font-display:swap; src:url("../fonts/web/PTSans-Regular.woff2") format("woff2");}
+@font-face{font-family:"PT Sans"; font-weight:700; font-style:normal; font-display:swap; src:url("../fonts/web/PTSans-Bold.woff2") format("woff2");}
+
+:root{
+  /* ══ «Старинный атлас» — палитра меню (вариант Б из Canva, утверждён 2026-12-11) ══
+     Бумага-глина, сепиевая тушь, гранат — только действие и «текущий», олива — «пройдено». */
+  --paper:      #dbc196;  /* фон страницы */
+  --paper-hi:   #e4cda5;  /* карточки, светлее фона */
+  --paper-lo:   #ceb083;  /* панели поверх карты, «утопленные» */
+  --paper-edge: #a9875c;  /* тёмный край листа, виньетка */
+  --ink:        #2e2116;  /* тушь: основной текст, рамки гравюры */
+  --ink-2:      #4b3826;  /* вторичный текст */
+  --ink-3:      #5a4330;  /* подписи, линейные иконки */
+  --ink-fog:    #52463a;  /* то, что в тумане */
+  --rule:       #b39466;  /* тонкие рамки */
+  --rule-2:     #8d714f;  /* двойные рамки, разделители */
+  --pom-700:    #8b3022;  /* гранат: главная кнопка, текущая точка */
+  --pom-600:    #9d3b2a;
+  --pom-ink:    #7e2a1c;  /* текст «текущий» */
+  --pom-glow:   #e7b98f;  /* мягкий ореол текущей точки */
+  --olive-700:  #5b602d;  /* гекс пройденной точки, плитки */
+  --olive-600:  #454a20;  /* текст «пройдено» */
+  --ochre:      #a5793f;  /* ромбики, гравированные акценты */
+  --cream:      #f3e4c6;  /* текст на гранате и оливе */
+  --sepia-stone:#a8916f;  /* камень закрытого ключа */
+  --sepia-stone-ink:#241a10;
+
+  /* ── Старые имена → новые значения (компоненты и правила §6 пишут через них) ── */
+  --p-bg:var(--paper); --p-card:var(--paper-hi); --p-hi:#e9d5b0; --p-sunk:var(--paper-lo);
+  --p-line:var(--rule); --p-line-2:var(--rule-2);
+  --p-text:var(--ink); --p-text-2:var(--ink-2); --p-text-3:var(--ink-3); --p-fog:var(--ink-fog);
+  --teal-900:var(--ink); --teal-800:var(--ink); --teal-700:var(--olive-700); --teal-600:var(--olive-600);
+  --teal-500:var(--ink-3); --tile:var(--olive-700);
+  --gold-700:var(--pom-700); --gold-600:var(--ochre); --gold-500:var(--ochre); --gold-300:var(--cream);
+  --gold-tab:var(--pom-700); --gold-glow:var(--pom-glow);
+  --terra:var(--pom-600); --terra-ink:var(--pom-ink);
+  --stone:#8a7660; --stone-l:#cdb48c; --stone-tile:var(--sepia-stone); --stone-ink:var(--sepia-stone-ink);
+  --slate:var(--olive-700); --slate-ink:var(--cream);
+
+  /* ── Ночь-бирюза (Абу Бакр) ── */
+  --nt-bg:#0b1516; --nt-bar:#0f1618; --nt-btn:#0b252d; --nt-gold:#b88d4f;
+  --nt-text-2:#c8b592; --nt-parch:#c2b393; --nt-parch-ink:#2f342f;
+
+  /* ── Ночь-уголь (мини-аппы, карточки) ── */
+  --bg:#1c1814; --panel:#241d16; --line:#3a3026; --cream-n:#efe6d5; --muted:#b9a98e;
+  --brick:#B5651D; --maj:#1f6f8b; --maj-d:#16566c; --maj-l:#7fc7e0;
+  --gold:#c8a24a; --gold-l:#e6c879; --ok:#2e8b57; --bad:#b04a3a;
+  --parch:#e9dcc0; --parch-d:#d6c39c; --ink-n:#4a3a28; --ink-dark:#2a2118;  /* в lavka.html свой --ink */
+
+  /* ── Шрифты ── */
+  --serif:"Alegreya", Georgia, "Times New Roman", serif;
+  --sans:"PT Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+}
