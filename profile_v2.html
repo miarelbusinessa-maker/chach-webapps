@@ -556,6 +556,120 @@
   @media (prefers-reduced-motion: reduce){
     .tab.on, .glim, .halo, .hx-cur .hx-bg, .mk .me i{animation:none !important;}
   }
+
+  /* ═════════ RPG-иконки ═════════ */
+  img.rpg{display:block; object-fit:contain; -webkit-user-drag:none; user-select:none;}
+  img.rpg.sil{filter:brightness(0) sepia(1) saturate(.4); opacity:.28;}
+  .star{width:150px; height:150px;} img.emb-img{width:150px; height:150px; filter:drop-shadow(0 4px 6px rgba(46,33,22,.35));}
+  img.tr-img{width:44px; height:44px; flex:none; margin:-6px 2px -6px -4px; filter:drop-shadow(0 1px 2px rgba(46,33,22,.35));}
+  img.gf-img{width:58px; height:58px; margin:0 auto 6px; filter:drop-shadow(0 2px 3px rgba(46,33,22,.3));}
+  img.gf-img.locked{filter:grayscale(1) sepia(.35) brightness(.92) contrast(.85); opacity:.6;}
+  img.ky-img{width:44px; height:44px; margin:0 auto 2px;}
+  .key{align-items:center; text-align:center;}
+  .medal{width:76px; height:76px;} .medal img.rpg{width:76px; height:76px; filter:drop-shadow(0 2px 3px rgba(46,33,22,.3));}
+  .medal img.rpg.locked{filter:grayscale(1) sepia(.35) brightness(.92) contrast(.85); opacity:.55;}
+  .rc img.rc-img{width:100%; height:100%;}
+
+  /* ═════════ v4 — плотнее, скругления, старина (2026-12-13) ═════════ */
+  :root{
+    --r-card:10px; --r-btn:10px;
+    --aged: radial-gradient(120% 95% at 50% 40%, rgba(240,224,190,.35) 0%, rgba(222,196,152,.30) 55%, rgba(176,130,74,.32) 100%);
+    --corner-tl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238d714f' stroke-width='1.2'%3E%3Cpath d='M2 14V6Q2 2 6 2h8'/%3E%3Cpath d='M5 10V7.5Q5 5 7.5 5H10' stroke-width='.9'/%3E%3Ccircle cx='13.5' cy='5' r='1' fill='%238d714f' stroke='none'/%3E%3Ccircle cx='5' cy='13.5' r='1' fill='%238d714f' stroke='none'/%3E%3C/svg%3E");
+    --corner-tr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238d714f' stroke-width='1.2'%3E%3Cg transform='matrix(-1 0 0 1 18 0)'%3E%3Cpath d='M2 14V6Q2 2 6 2h8'/%3E%3Cpath d='M5 10V7.5Q5 5 7.5 5H10' stroke-width='.9'/%3E%3Ccircle cx='13.5' cy='5' r='1' fill='%238d714f' stroke='none'/%3E%3Ccircle cx='5' cy='13.5' r='1' fill='%238d714f' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --corner-bl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238d714f' stroke-width='1.2'%3E%3Cg transform='matrix(1 0 0 -1 0 18)'%3E%3Cpath d='M2 14V6Q2 2 6 2h8'/%3E%3Cpath d='M5 10V7.5Q5 5 7.5 5H10' stroke-width='.9'/%3E%3Ccircle cx='13.5' cy='5' r='1' fill='%238d714f' stroke='none'/%3E%3Ccircle cx='5' cy='13.5' r='1' fill='%238d714f' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+    --corner-br:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%238d714f' stroke-width='1.2'%3E%3Cg transform='matrix(-1 0 0 -1 18 18)'%3E%3Cpath d='M2 14V6Q2 2 6 2h8'/%3E%3Cpath d='M5 10V7.5Q5 5 7.5 5H10' stroke-width='.9'/%3E%3Ccircle cx='13.5' cy='5' r='1' fill='%238d714f' stroke='none'/%3E%3Ccircle cx='5' cy='13.5' r='1' fill='%238d714f' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  /* карточки: старая бумага, края темнее, двойная рамка со скруглением, латунные уголки */
+  .trait, .gifts, .foot, .stats, .next, .grp, .harm, .pcard, nav.tabs .in{
+    position:relative; border-radius:var(--r-card) !important;
+    background:var(--aged), url(img/ui/paper-mottle.jpg) center/260px, var(--paper-hi) !important;
+    border:1px solid var(--ink) !important;
+    box-shadow:inset 0 0 0 3px rgba(236,218,184,.9), inset 0 0 0 4px var(--rule-2), inset 0 0 14px 4px rgba(120,82,40,.22), 0 1px 2px rgba(46,33,22,.18) !important;
+  }
+  .trait.main{box-shadow:inset 0 0 0 3px rgba(236,218,184,.9), inset 0 0 0 4px var(--ochre), inset 0 0 14px 4px rgba(150,95,35,.28), 0 1px 2px rgba(46,33,22,.18) !important; border-color:#6b4a22 !important;}
+  .trait::before, .gifts::before, .foot::before, .stats::before, .next::before, .grp::before, .harm::before, .pcard::before, nav.tabs .in::before{
+    content:""; position:absolute; inset:5px; pointer-events:none; z-index:0;
+    background:var(--corner-tl) left top/16px no-repeat, var(--corner-tr) right top/16px no-repeat, var(--corner-bl) left bottom/16px no-repeat, var(--corner-br) right bottom/16px no-repeat;
+    opacity:.9;
+  }
+  .trait > *, .gifts > *, .foot > *, .stats > *, .next > *, .harm > *, .pcard > *{position:relative; z-index:1;}
+
+  /* черта: плотная строка — эмблема слева на всю высоту, имя и звёзды рядом */
+  .trait{padding:9px 14px 9px 70px !important; margin-bottom:6px;}
+  .trait > .th{position:static;}
+  .trait img.tr-img{z-index:1; position:absolute; left:12px; top:50%; width:50px; height:50px; margin:0; transform:translateY(-50%);}
+  .trait .th{gap:8px;}
+  .trait .n{font-size:15px; line-height:19px;}
+  .tiles{margin:5px 0 0 0; gap:5px;}
+  .tl8{width:17px; height:17px;}
+  .tl8.on path{fill:var(--olive-700); stroke:#33371a;}
+
+  /* дары: без пустоты */
+  .gifts{padding:8px 4px 9px !important;}
+  .gift{padding:0 4px;}
+  .gift + .gift{border-left:0; background:linear-gradient(var(--rule-2),var(--rule-2)) left center/1px 70% no-repeat;}
+  img.gf-img{width:52px; height:52px; margin:0 auto 3px;}
+  .gift .gn{font-family:var(--serif); font-size:15px; line-height:18px;}
+  .gift .gt{margin-top:0; font-size:12.5px;}
+  .keys{gap:6px;}
+  .key{border-radius:var(--r-card) !important; padding:6px 6px 7px !important; min-height:0;}
+  img.ky-img{width:40px; height:40px;}
+
+  /* скругления: кнопки, плашки, буллиты */
+  .go, .btn-gold, .share, .mapbtns button, .demo button, .demo .seg button{border-radius:var(--r-btn) !important;}
+  .tag, .plq, .st, .pill, .badge-cnt{border-radius:999px !important;}
+  .divider i, .rank::before, .rank::after, .grp > .lg::after, .emb .curl::after{border-radius:2px;}
+  .rc{border-radius:50% !important;}
+  .hdline, .demo, .mapwrap{border-radius:var(--r-card) !important;}
+  nav.tabs .in{border-radius:14px !important; overflow:hidden;}
+  nav.tabs button.on{background:radial-gradient(closest-side, rgba(139,48,34,.12), transparent);}
+
+  /* разделители-гравюры: двойная линия с точками */
+  .divider::before, .divider::after{height:5px; background:
+    linear-gradient(var(--rule-2),var(--rule-2)) 0 0/100% 1px no-repeat,
+    linear-gradient(var(--rule-2),var(--rule-2)) 0 4px/100% 1px no-repeat,
+    radial-gradient(circle, var(--rule-2) 0 1px, transparent 1.4px) 0 2px/7px 1px repeat-x;}
+  .divider{font-family:var(--serif); font-size:15px; letter-spacing:.08em; color:var(--ink);}
+
+  /* заголовки экранов: росчерк под текстом */
+  h1.scr::after, .ttl::after{content:""; display:block; width:150px; height:12px; margin-top:2px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='12' fill='none' stroke='%238b3022' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 7C30 2 60 2 75 6S120 10 148 4'/%3E%3Cpath d='M70 6l5-4 5 4-5 4z' fill='%238b3022' stroke='none'/%3E%3Ccircle cx='2' cy='7' r='1.6' fill='%238b3022' stroke='none'/%3E%3C/svg%3E") left center/contain no-repeat;}
+
+  /* ═════════ Находки ═════════ */
+  .awsw{display:flex; margin:-4px 0 14px; padding:3px; border:1px solid var(--ink); border-radius:999px; background:rgba(228,205,165,.5); box-shadow:inset 0 0 0 2px var(--paper);}
+  .awsw button{flex:1; height:44px; border:0; border-radius:999px; background:none; font-family:var(--serif); font-size:17px; font-weight:700; color:var(--ink-2); cursor:pointer;}
+  .awsw button.on{background:var(--pom-700); color:var(--cream); box-shadow:inset 0 0 0 1px #5e1f16, inset 0 0 0 2.5px rgba(243,228,198,.45);}
+  .fset{padding:16px 10px 10px !important; margin:24px 0 14px !important;}
+  .fset .fcnt{position:absolute; top:-10px; right:14px; padding:0 6px; background:var(--paper); font-family:var(--serif); font-size:15px; font-weight:700; color:var(--olive-600); z-index:2;}
+  .fset.full::after{content:""; position:absolute; right:-6px; bottom:-14px; width:62px; height:62px; background:url(img/ui/stamp.svg) center/contain no-repeat; transform:rotate(-14deg); opacity:.85; z-index:3;}
+  .fgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px 8px;}
+  .fd{display:flex; flex-direction:column; align-items:center; background:none; border:0; padding:0; text-align:center; cursor:pointer; color:inherit; font:inherit;}
+  .fd .fr{position:relative; width:84px; height:100px; border-radius:10px; display:grid; place-items:center; padding-bottom:14px;
+    background:radial-gradient(closest-side, rgba(255,248,230,.9), rgba(236,218,184,.6)); border:1px solid var(--rule-2); box-shadow:inset 0 0 0 3px rgba(244,232,206,.9), inset 0 0 0 4px rgba(141,113,79,.45);}
+  .fd .fr img{width:66px; height:66px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(46,33,22,.3));}
+  .fd.rare .fr{background:radial-gradient(closest-side, rgba(220,240,236,.95), rgba(150,196,190,.55)); border:2px solid var(--tile); box-shadow:inset 0 0 0 2px rgba(240,250,246,.8), inset 0 0 0 3px var(--gold-500);}
+  .fd.legend .fr{background:radial-gradient(closest-side, rgba(255,240,200,.98), rgba(222,180,100,.6)); border:2px solid var(--gold-600); box-shadow:inset 0 0 0 2px rgba(255,244,214,.85), inset 0 0 0 3px var(--gold-500), 0 0 0 1px rgba(110,70,20,.3);}
+  .fd.legend .fr::before{content:""; position:absolute; top:-8px; left:50%; width:16px; height:16px; margin-left:-8px; background:var(--gold-500);
+    clip-path:polygon(50% 0,61% 28%,92% 18%,74% 46%,100% 62%,68% 66%,72% 100%,50% 78%,28% 100%,32% 66%,0 62%,26% 46%,8% 18%,39% 28%); border:0;}
+  .fd .ss{position:absolute; left:0; right:0; bottom:4px; display:flex; justify-content:center; gap:2px;}
+  .s8{width:10px; height:10px;} .s8 path{fill:none; stroke:var(--rule-2); stroke-width:.8;} .s8.on path{fill:var(--gold-500); stroke:#7a5414;}
+  .fd .fn{margin-top:5px; font-family:var(--serif); font-size:14px; line-height:16px; font-weight:700; color:var(--ink);}
+  .fd .frr, .fsb .frr{font-size:12px; line-height:14px; color:var(--ink-3);}
+  .fd.fog{cursor:default;} .fd.fog .fr{padding:0; background:rgba(160,140,110,.22); border:1px dashed var(--rule-2); box-shadow:inset 0 0 12px rgba(80,60,40,.18);}
+  .fd.fog .q{font-family:var(--serif); font-size:30px; font-weight:800; color:var(--stone);}
+  .fd.fog .fn{font-family:inherit; font-size:12.5px; font-weight:400; font-style:italic; color:var(--p-fog);}
+  .frw{display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--rule-2); font-family:var(--serif); font-size:14px; line-height:17px; color:var(--ink-2);}
+  .frw img{width:20px; height:auto; flex:none;}
+  #fsheet{position:fixed; inset:0; z-index:200; display:none; align-items:flex-end; justify-content:center; background:rgba(30,20,12,.45);}
+  #fsheet.on{display:flex;}
+  .fsb{width:100%; max-width:520px; padding:22px 18px 22px; border-radius:16px 16px 0 0; text-align:center; border:1px solid var(--ink); border-bottom:0;
+    background:var(--aged), url(img/ui/paper-mottle.jpg) center/260px, var(--paper-hi); box-shadow:inset 0 0 0 3px rgba(236,218,184,.9), inset 0 0 0 4px var(--rule-2);}
+  .fsb .fd.big .fr{width:150px; height:150px; padding:0; margin:0 auto;} .fsb .fd.big .fr img{width:128px; height:128px;}
+  .fsb h3{margin:12px 0 2px; font-family:var(--serif); font-size:24px; line-height:28px; color:var(--ink);}
+  .fsb .ss{display:flex; justify-content:center; gap:3px; margin:6px 0 8px;} .fsb .s8{width:14px; height:14px;}
+  .fsb p{margin:0 0 8px; font-size:15px; line-height:20px; color:var(--ink);}
+  .fsb .fset-l{font-family:var(--serif); font-size:15px; color:var(--olive-600); font-weight:700;}
+  .pcard img.ce.fin{display:block; width:110px; height:110px; margin:6px auto 2px; filter:drop-shadow(0 3px 4px rgba(46,33,22,.35));}
 </style>
 </head>
 <body class="t-map">
@@ -571,6 +685,7 @@
   <section class="tab" id="tab-quests"></section>
   <section class="tab" id="tab-hero"></section>
   <section class="tab" id="tab-awards"></section>
+  <div id="fsheet"></div>
 </div>
 <nav class="tabs"><div class="in">
   <button data-t="map" class="on"><svg class="ico" viewBox="0 0 24 24"><use href="img/ui/icons.svg#i-tab-map"/></svg>Путь</button>
@@ -605,7 +720,7 @@ const ROLES = {
   wanderer:{nm:T("Странник"), ic:"sprig", stat:"trail"},
 };
 const FINALES = {
-  keeper: {nm:T("Хранитель"), ic:"tab-shield", line:T("Замок Абу Бакра отперт твоим делом.")},
+  keeper: {nm:T("Хранитель"), ic:"tab-shield", line:T("Последний замок отперт твоим делом.")},
   witness:{nm:T("Свидетель"), ic:"eye", line:T("Дверь приоткрыта. Вернись хранителем.")},
   passer: {nm:T("Прохожий"),  ic:"steps", line:T("Замок остался заперт — в этот раз. Он ждёт.")},
 };
@@ -626,7 +741,7 @@ const POINTS = [T("Абулкасым"),T("Кукельдаш"),T("Чорсу"),
 const THEMES = [T("Красота внимания"),T("Честность памяти"),T("Живая память"),T("Синтез")];
 const TASKS = {
   master:  [T("Звезда-гирих"),T("Имя каламом"),T("След пути"),T("Синтез по форме")],
-  merchant:[T("Счёт купца"),T("Меняльная лавка"),T("Живая цена"),T("Синтез по слову")],
+  merchant:[T("Дело купца"),T("Меняльная лавка"),T("Живая цена"),T("Синтез по слову")],
   wanderer:[T("Загадка памяти"),T("След Странника"),T("Живая тишина"),T("Синтез по следу")],
 };
 const KEYS = {
@@ -714,6 +829,7 @@ function demoPayload(role, st, voice){
     hints: voice==="faded"?4:voice==="normal"?1:0, giveups: voice==="faded"?1:0,
     keys, abilities: abil, secrets, flags,
     inventory: (role==="merchant" && st>=1 && st<4) ? ["товар мастера"] : [],
+    finds: demoFinds(st),
     finales_seen: seen, elapsed: st*1700, _demo:true, _stage:st};
 }
 
@@ -961,7 +1077,7 @@ function goWalk(st){
 const STI = {ok:"check", now:"pin", fog:"cloud", miss:"cloud"};
 function status(kind, text){ return `<span class="stt ${kind}"><span>${esc(text)}</span><span class="si">${ic(STI[kind])}</span></span>`; }
 function rowHTML(cls, icon, title, sub, st, sm){
-  return `<div class="row ${cls}"><span class="rc">${ic(icon)}</span>
+  return `<div class="row ${cls}"><span class="rc">${icon.startsWith("rpg:") ? rpg(icon.slice(4),"rc-img") : ic(icon)}</span>
     <div class="rb"><div class="rt${sm?" sm":""}">${title}</div>${sub?`<div class="rs">${sub}</div>`:""}</div>${st}</div>`;
 }
 const ROUTE_IC = ["key","stall","stall","arch"];
@@ -977,7 +1093,7 @@ function questsTab(P, st){
   });
   const fin = P.finale ? FINALES[P.finale] : null;
   items.push(rowHTML(fin?"":"fog", fin ? fin.ic : "scales", fin ? T("Финал · ")+esc(fin.nm) : T("Финал"),
-    fin ? esc(fin.line) : T("Судьба решится у двери Абу Бакра"), fin ? status("ok",T("решено")) : status("fog",T("впереди"))));
+    fin ? esc(fin.line) : T("Судьба решится у последней двери"), fin ? status("ok",T("решено")) : status("fog",T("впереди"))));
 
   // побочные
   const fl = P.flags||[], sec = P.secrets||[];
@@ -996,7 +1112,7 @@ function questsTab(P, st){
   }
   secretsFor(role).forEach(id=>{
     const s = SECRETS[id], found = sec.includes(id), passed = st > s.seg || (st>=6);
-    if (found) side += rowHTML("", s.ic, esc(s.nm), esc(s.d), status("ok",T("найден")), true);
+    if (found) side += rowHTML("", "rpg:secret/"+id, esc(s.nm), esc(s.d), status("ok",T("найден")), true);
     else if (s.onlyFound) return;                 // quran_13c — без загадки: только найденным
     else if (passed) side += rowHTML("fog", "cloud", T("Секрет остался в тумане"), T("Он был ") + esc(s.where) + T(". В следующий раз смотри внимательнее."), status("miss",T("упущен")), true);
     else side += rowHTML("fog", "cloud", esc(s.tease), T("Прячется ") + esc(s.where) + ".", status("fog",T("впереди")), true);
@@ -1040,6 +1156,14 @@ function questsTab(P, st){
 
 /* ═════════ ГЕРОЙ ═════════ */
 const STAR8 = "M9 1.5l2.2 3.2 3.8-.7-.7 3.8L17.5 9l-3.2 2.2.7 3.8-3.8-.7L9 17.5l-2.2-3.2-3.8.7.7-3.8L.5 9l3.2-2.2-.7-3.8 3.8.7z";
+/* RPG-иконки (Canva, img/rpg/<группа>/<id>.webp) */
+const rpg = (path, cls="") => `<img class="rpg${cls?" "+cls:""}" src="img/rpg/${path}.webp" alt="" loading="lazy" decoding="async">`;
+const GIFT_IMG = {"Взгляд чертёжника":"vzglyad-chertyozhnika","Зеркальный глаз":"zerkalnyi-glaz","Достроить":"dostroit",
+  "Право переспросить":"pravo-peresprosit","Чутьё на цену":"chutyo-na-tsenu","Торг":"torg",
+  "Чутьё":"chutyo","Взгляд назад":"vzglyad-nazad","Тихий шаг":"tikhii-shag"};
+const KEY_IMG = {"Правило формы":"pravilo-formy","Рука мастера":"ruka-mastera","Живое ремесло":"zhivoe-remeslo",
+  "Цена пути":"tsena-puti","Невидимый товар":"nevidimyi-tovar","Живая цена":"zhivaya-tsena",
+  "Живой след":"zhivoi-sled","След в пустоте":"sled-v-pustote","Живая тишина":"zhivaya-tishina"};
 function starTile(on){ return `<svg class="tl8${on?" on":""}" viewBox="0 0 18 18" aria-hidden="true"><path d="${STAR8}"/>${on?'<circle cx="9" cy="9" r="2.2"/>':""}</svg>`; }
 function heroTab(P, st){
   const {S, main} = computeStats(P);
@@ -1048,7 +1172,7 @@ function heroTab(P, st){
   const traits = order.map(k=>{
     const {r, tiles} = rankOf(S[k]), m = STATS[k];
     const tip = T("Растёт от: ")+m.grows+(r<3 ? T(" · дальше — «{r}»",{r:m.ranks[r+1]}) : "");
-    return `<button class="trait${k===main?' main':''}" data-tip="${esc(tip)}"><div class="th"><span class="oc oct">${ic(m.ic)}</span>
+    return `<button class="trait${k===main?' main':''}" data-tip="${esc(tip)}"><div class="th">${rpg("trait/"+k,"tr-img")}
         <span class="n">${esc(m.nm)} — ${esc(m.ranks[r])}</span><span class="cnt tnum">${T("{a} из {b}",{a:tiles,b:8})}</span></div>
       <div class="tiles">${Array.from({length:8}, (_,i)=>starTile(i<tiles)).join("")}</div></button>`;
   }).join("");
@@ -1056,25 +1180,22 @@ function heroTab(P, st){
   const gifts = all.length ? `<div class="card gifts">${all.map((a,i)=>{
       const got = have.includes(a);
       return `<button class="gift${got?"":" lock"}" data-tip="${esc(got ? T(a)+": "+(ABIL[a]||"") : T("Откроется на точке ")+(i+1))}">
-        <span class="oc oct">${ic(got ? "lantern" : "lock")}</span><div class="gn">${esc(T(a))}</div><div class="gt">${got ? T("получен") : T("закрыто")}</div></button>`;
+        ${rpg("gift/"+(GIFT_IMG[a]||"dostroit"),"gf-img"+(got?"":" locked"))}<div class="gn">${esc(T(a))}</div><div class="gt">${got ? T("получен") : T("закрыто")}</div></button>`;
     }).join("")}</div>` : `<p class="empty card">${T("Роль ещё не выбрана.")}</p>`;
   const keyList = KEYS[P.role] || [];
   const KEY_AT = [T("Абулкасыме"),T("Кукельдаше"),T("Чорсу")];
   const keys = keyList.length ? `<div class="keys">${keyList.map((k,i)=>{
       const got = (P.keys||[]).includes(k);
-      return `<div class="key${got?" on":""}"><span class="oc oct"><span class="oct">${ic("key")}</span></span>
+      return `<div class="key${got?" on":""}">${rpg("key/"+(KEY_IMG[k]||"pravilo-formy"),"ky-img"+(got?"":" sil"))}
         ${got ? `<span class="kn">${esc(T(k))}</span>` : `<span class="kw">${T("откроется на {p}",{p:KEY_AT[i]})}</span>`}</div>`;
     }).join("")}</div>` : `<p class="empty card">${T("Ключи ещё не собраны — первый ждёт в Абулкасыме.")}</p>`;
   const mainRank = main ? STATS[main].ranks[rankOf(S[main]).r] : "";
   return `<p class="kicker">${T("Хранители Чача")}</p><h1 class="scr">${T("Герой")}</h1>
-    <div class="emb"><span class="curl l"></span><div class="star" style="position:relative">
-      <svg class="bg" viewBox="0 0 132 132" aria-hidden="true"><path d="${STAR8}" transform="translate(3 3) scale(7)" fill="var(--tile)" stroke="var(--gold-500)" stroke-width=".22"/>
-        <path d="${STAR8}" transform="translate(16.5 16.5) scale(5.5)" fill="none" stroke="var(--gold-300)" stroke-width=".12" opacity=".7"/></svg>
-      ${ic(role ? role.ic : "star8")}</div><span class="curl r"></span></div>
+    <div class="emb"><span class="curl l"></span><div class="star">${rpg("role/"+(role ? P.role : "none"),"emb-img")}</div><span class="curl r"></span></div>
     <div class="rank">${esc(role ? role.nm : T("Путник"))}</div>
     <p class="sub-c">${mainRank ? esc(STATS[main].nm+" — "+mainRank)+" · " : ""}${T("заряды внимания:")} <b class="tnum">${+P.charges||0}</b></p>
     ${traits}
-    <div class="divider"><i></i>${T("Дар Абу Бакра")}<i></i></div>${gifts}
+    <div class="divider"><i></i>${T("Дар Хранителя")}<i></i></div>${gifts}
     <div class="divider"><i></i>${T("Ключи")}<i></i></div>${keys}
     <p class="fine">${T("«Память» здесь не цифра: её слышно в голосе Абу Бакра и видно по туману на карте.")}</p>`;
 }
@@ -1085,25 +1206,25 @@ function achList(P){
   const done = +P.route_done||0, complete = !!P.finale || done>=4;
   const rolesPlayed = new Set(seen.map(s=>s.split("_")[1])); if (P.finale && P.role) rolesPlayed.add(P.role);
   const ROLE_ACH = {
-    master:  [["book",T("Имя в пути"),T("Получить имя каламом"), keys.includes("Рука мастера")],
-              ["lock",T("Замочник"),T("Выполнить Контракт Замочника"), fl.includes("контракт_замочника")]],
-    merchant:[["seal",T("Тайное слово"),T("Выписать расписку, которую не украсть"), keys.includes("Невидимый товар")],
-              ["stall",T("Друг мастеров"),T("Купить у мастера и продать на Чорсу"), fl.includes("deal_sold")]],
-    wanderer:[["tab-map",T("Карта стены"),T("Дойти до забитого прохода"), keys.includes("След в пустоте")],
-              ["compass",T("Над крышами"),T("Найти тишину на смотровой площадке"), keys.includes("Живая тишина")]],
+    master:  [["imya-v-puti",T("Имя в пути"),T("Получить имя каламом"), keys.includes("Рука мастера")],
+              ["zamochnik",T("Замочник"),T("Выполнить Контракт Замочника"), fl.includes("контракт_замочника")]],
+    merchant:[["tainoe-slovo",T("Тайное слово"),T("Выписать расписку, которую не украсть"), keys.includes("Невидимый товар")],
+              ["drug-masterov",T("Друг мастеров"),T("Купить у мастера и продать на Чорсу"), fl.includes("deal_sold")]],
+    wanderer:[["karta-steny",T("Карта стены"),T("Дойти до забитого прохода"), keys.includes("След в пустоте")],
+              ["nad-kryshami",T("Над крышами"),T("Найти тишину на смотровой площадке"), keys.includes("Живая тишина")]],
   }[P.role] || [];
   return [
-    ["steps",T("Первый шаг"),T("Пройти Абулкасым"), done>=1],
-    ["hammer",T("Чистая рука"),T("Точка без подсказок"), (+P.clean_points||0)>=1],
-    ["eye",T("Глаз проверен"),T("Секрет по дороге к Кукельдашу"), sec.includes("kok_masjid")],
+    ["pervyi-shag",T("Первый шаг"),T("Пройти Абулкасым"), done>=1],
+    ["chistaya-ruka",T("Чистая рука"),T("Точка без подсказок"), (+P.clean_points||0)>=1],
+    ["glaz-proveren",T("Глаз проверен"),T("Секрет по дороге к Кукельдашу"), sec.includes("kok_masjid")],
     ...ROLE_ACH,
-    ["star8",T("Три тайны"),T("Найти три секрета"), sec.length>=3, `${Math.min(sec.length,3)}/3`],
-    ["lantern",T("По памяти"),T("У зеркала выбрать память, а не телефон"), P.mark==="по_памяти"],
-    ["key",T("Без чужих ключей"),T("Весь путь без подсказок"), complete && !(+P.hints) && !(+P.giveups)],
-    ["scales",T("Судьба решена"),T("Дойти до финала"), !!P.finale],
-    ["tab-shield",T("Хранитель"),T("Отпереть замок Абу Бакра"), P.finale==="keeper"],
-    ["compass",T("Три пути"),T("Пройти город всеми ролями"), rolesPlayed.size>=3, `${rolesPlayed.size}/3`],
-    ["star8",T("Девять судеб"),T("Собрать все финалы"), new Set(seen).size>=9, `${new Set(seen).size}/9`],
+    ["tri-tainy",T("Три тайны"),T("Найти три секрета"), sec.length>=3, `${Math.min(sec.length,3)}/3`],
+    ["po-pamyati",T("По памяти"),T("У зеркала выбрать память, а не телефон"), P.mark==="по_памяти"],
+    ["bez-chuzhikh-klyuchei",T("Без чужих ключей"),T("Весь путь без подсказок"), complete && !(+P.hints) && !(+P.giveups)],
+    ["sudba-reshena",T("Судьба решена"),T("Дойти до финала"), !!P.finale],
+    ["khranitel",T("Хранитель"),T("Отпереть последний замок"), P.finale==="keeper"],
+    ["tri-puti",T("Три пути"),T("Пройти город всеми ролями"), rolesPlayed.size>=3, `${rolesPlayed.size}/3`],
+    ["devyat-sudeb",T("Девять судеб"),T("Собрать все финалы"), new Set(seen).size>=9, `${new Set(seen).size}/9`],
   ];
 }
 /* медаль: полученная — золотой ободок, бирюзовое поле; закрытая — камень, иконка гравировкой */
@@ -1113,22 +1234,116 @@ function medalBg(on){
         <circle cx="32" cy="32" r="24" fill="var(--tile)"/><circle cx="32" cy="32" r="24" fill="none" stroke="var(--teal-800)" stroke-width="1.2"/></svg>`
     : `<svg class="bg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--stone)"/><circle cx="32" cy="32" r="24" fill="none" stroke="var(--stone-l)" stroke-width="1" opacity=".6"/></svg>`;
 }
+/* ═════════ Находки (бренд-бук §17.2, §17.5–17.7) ═════════ */
+const FIND_SETS = [
+  {id:"menyala", nm:"Лавка менялы", rw:"Печать менялы на карте пути", items:[
+    ["coin","Монета Чача","Квадратное окошко — чтобы нанизать на шнур. Так носили деньги в старом Чаче.",0],
+    ["weight","Гиря-восьмигранник","Бронзовая гирька. По ней сверяли честный вес — и честное слово.",0],
+    ["purse","Кошель со шнурком","Пустой. Кто-то уже расплатился и ушёл.",0],
+    ["scales","Весы менялы","Чаши стоят ровно. Значит, сегодня никто не обманут.",1],
+    ["seal-ring","Перстень менялы","Звезда на камне вместо подписи. Им скрепляли сделку, которую нельзя забыть.",2]]},
+  {id:"izrazets", nm:"Мастерская изразца", rw:"Бирюзовая рамка для карты пути", items:[
+    ["tile-star","Звёздный изразец","Восемь лучей, два квадрата. Из таких звёзд складывают целую стену.",0],
+    ["glaze-jar","Горшочек глазури","Бирюза ещё жидкая. Обожжёшь — станет небом на куполе.",0],
+    ["brush","Кисть мастера","Тростник и козий волос. Кобальт на кончике ещё не высох.",0],
+    ["shard","Черепок с кобальтом","Кусок разбитой плитки. Завиток обрывается — остальное ищи сам.",1],
+    ["compass","Циркуль чертёжника","Одна ножка стоит на месте, другая чертит звезду. Так начинается гирих.",2]]},
+  {id:"karavan", nm:"Караван", rw:"Строка Абу Бакра о дороге", items:[
+    ["bell","Караванный колокольчик","Звенел на шее верблюда, чтобы караван не потерялся в пыли.",0],
+    ["khurjun","Хурджун","Перемётная сума на две стороны. Тяжесть делят поровну.",0],
+    ["silk","Моток шёлка","Нить пришла издалека и ещё пойдёт дальше. Шёлковый путь шёл через Чач.",1],
+    ["astrolabe","Астролябия","Медный круг со звёздами. С ним караван находил дорогу ночью.",2]]},
+  {id:"chorsu", nm:"Базар Чорсу", rw:"Печать пекаря на карте пути", items:[
+    ["non","Тандырная лепёшка","Узор в середине ставят чекичем — у каждого пекаря свой.",0],
+    ["pomegranate","Гранат","Тяжёлый, с короной. Внутри зёрен больше, чем дней в году.",0],
+    ["chekich","Чекич","Хлебная печать из гвоздей. Ею пекарь подписывает лепёшку без слов.",1],
+    ["duppi","Тюбетейка","Четыре грани, белые перчики на чёрном. По узору узнают, из какой махалли.",1],
+    ["suzani","Лоскут сюзане","Красное солнце и четыре малых. Вышивали годами — к свадьбе.",2]]},
+  {id:"aryk", nm:"Вода и арыки", rw:"Голубая нить арыка на карте пути", items:[
+    ["kumgan","Кумган","Медный кувшин с длинным носиком. Вода из него льётся тонкой струйкой.",0],
+    ["ladle","Медный ковш","Черпали из арыка — холодную, утреннюю.",0],
+    ["mulberry","Лист тутовника","Тутовник растёт у арыков. Его листьями кормили шелкопряда.",1],
+    ["chigir","Чигирь","Колесо с кувшинами поднимало воду из реки на поля. Скрип был слышен издалека.",2]]},
+  {id:"noch", nm:"Ночь хранителя", rw:"Строка Абу Бакра и золотая кайма карточки", items:[
+    ["piala","Пиала","Синий узор хлопка. Чай наливают на донышко — чтобы гость попросил ещё.",0],
+    ["teapot","Медный чайник","Тёплый бок, закопчённое дно. Ночью у хранителя всегда есть чай.",0],
+    ["flint","Огниво","Сталь, кремень и одна искра. Так зажигают фонарь, когда спичек ещё нет.",1],
+    ["key-ring","Кольцо для ключей","Кольцо пустое. Ключи ещё в пути.",2]]},
+];
+const RARITY = ["обычный","редкий","легендарный"], RAR_CLS = ["common","rare","legend"];
+const ITEM_HI = new Set(["coin","scales","seal-ring","compass"]);   // есть 512 px
+const itemSrc = id => ITEM_HI.has(id) ? `img/rpg/hi/item-${id}.webp` : `img/rpg/item/${id}.webp`;
+const STAR_AT = [1,2,4,7,12];
+const starsOf = n => STAR_AT.filter(t => n >= t).length;
+const star8 = on => `<svg class="s8${on?" on":""}" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 2.1 2.3-.6-.6 2.3L10 5 7.9 6.2l.6 2.3-2.3-.6L5 10 3.8 7.9l-2.3.6.6-2.3L0 5l2.1-1.2-.6-2.3 2.3.6z"/></svg>`;
+/* P.finds: {id: сколько раз найден} или массив id (повторы = повторные находки) */
+function findsOf(P){
+  const f = P.finds; if (!f) return {};
+  if (Array.isArray(f)) return f.reduce((m,id)=>(m[id]=(m[id]||0)+1, m), {});
+  return f;
+}
+function demoFinds(st){
+  const order = ["coin","weight","coin","purse","tile-star","bell","scales","non","coin","pomegranate","seal-ring","brush","kumgan",
+    "glaze-jar","khurjun","chekich","piala","teapot","coin","silk","weight","shard","duppi","ladle","weight","coin","compass","flint"];
+  return order.slice(0, [0,3,7,11,16,22,28][st]);
+}
+/* п.29: находки добавляются к итогу финала — сколько разных предметов открыто из всех */
+function findsCount(P){
+  const F = findsOf(P), all = FIND_SETS.flatMap(s=>s.items);
+  return {n: all.filter(i=>F[i[0]]>0).length, max: all.length};
+}
+let AW_VIEW = "badges";
+function findsHTML(P){
+  const F = findsOf(P), all = FIND_SETS.flatMap(s=>s.items), got = all.filter(i=>F[i[0]]>0).length;
+  const sets = FIND_SETS.map(s=>{
+    const n = s.items.filter(i=>F[i[0]]>0).length, full = n === s.items.length;
+    const cards = s.items.map(([id,nm,line,r])=>{
+      const c = F[id]||0;
+      if (!c) return `<div class="fd ${RAR_CLS[r]} fog"><div class="fr"><span class="q">?</span></div><div class="fn">${T("ещё в тумане")}</div></div>`;
+      const k = starsOf(c);
+      return `<button class="fd ${RAR_CLS[r]}" data-find="${id}"><div class="fr"><img src="${itemSrc(id)}" alt="" loading="lazy" decoding="async"><div class="ss">${[0,1,2,3,4].map(i=>star8(i<k)).join("")}</div></div>
+        <div class="fn">${esc(T(nm))}</div><div class="frr">${T(RARITY[r])}</div></button>`;
+    }).join("");
+    return `<section class="grp fset${full?" full":""}"><h3 class="lg">${esc(T(s.nm))}</h3><span class="fcnt tnum">${T("{a} из {b}",{a:n,b:s.items.length})}</span>
+      <div class="fgrid">${cards}</div>
+      <div class="frw"><img src="img/ui/seal.png" alt="">${full ? esc(T(s.rw)) : T("Собери набор — {r}",{r:T(s.rw).replace(/^./,c=>c.toLowerCase())})}</div></section>`;
+  }).join("");
+  return `<p class="ach-count tnum">${T("{a} из {b}",{a:got,b:all.length})}</p>${sets}`;
+}
+function openFind(P, id){
+  const s = FIND_SETS.find(s=>s.items.some(i=>i[0]===id)), it = s.items.find(i=>i[0]===id), F = findsOf(P);
+  const n = s.items.filter(i=>F[i[0]]>0).length, k = starsOf(F[id]||0);
+  const el = document.getElementById('fsheet');
+  if (el.parentNode !== document.body) document.body.appendChild(el);
+  el.innerHTML = `<div class="fsb" role="dialog" aria-modal="true"><div class="fd big ${RAR_CLS[it[3]]}"><div class="fr"><img src="${itemSrc(id)}" alt=""></div></div>
+    <h3>${esc(T(it[1]))}</h3><div class="frr">${T(RARITY[it[3]])}</div><div class="ss">${[0,1,2,3,4].map(i=>star8(i<k)).join("")}</div>
+    <p>${esc(T(it[2]))}</p><div class="fset-l">${T("Набор")}: ${esc(T(s.nm))} · ${T("{a} из {b}",{a:n,b:s.items.length})}</div>
+    <button class="share" id="fClose">${T("Закрыть")}</button></div>`;
+  el.classList.add('on'); haptic();
+  const close = ()=> el.classList.remove('on');
+  document.getElementById('fClose').onclick = close;
+  el.onclick = e => { if (e.target === el) close(); };
+}
+
 function awardsTab(P, st){
   const list = achList(P), got = list.filter(a=>a[3]).length;
   const badges = list.map(a=>`<button class="badge${a[3]?' on':''}" data-tip="${esc(a[1]+': '+a[2])}">
-      <div class="medal">${medalBg(a[3])}${ic(a[0])}</div><div class="bn">${esc(a[1])}</div>${!a[3] && a[4] ? `<div class="bp tnum">${esc(a[4])}</div>` : ""}</button>`).join("");
+      <div class="medal">${rpg("medal/"+a[0], a[3]?"":"locked")}</div><div class="bn">${esc(a[1])}</div>${!a[3] && a[4] ? `<div class="bp tnum">${esc(a[4])}</div>` : ""}</button>`).join("");
   const fin = P.finale ? FINALES[P.finale] : null, role = ROLES[P.role]||{nm:""};
   const card = fin ? `<div class="pcard"><div class="ck">${T("Хранители Чача · карта пути")}</div>
-      <img class="ce" src="img/ui/logo.svg" alt=""><div class="cn">${esc(P.name)}</div>
+      <img class="ce fin" src="img/rpg/hi/finale-${P.finale}.webp" alt="" onerror="this.onerror=null;this.className='ce';this.src='img/ui/logo.svg'"><div class="cn">${esc(P.name)}</div>
       <div class="cf">${esc(fin.nm)} · ${esc(role.nm)}</div><div class="cl">${esc(fin.line)}</div>
       <div class="r"><span>${T("Ключи")}</span><span>${esc((P.keys||[]).map(k=>T(k)).join(" · ")||"—")}</span></div>
       <div class="r"><span>${T("Секреты")}</span><span>${T("{a} из {b}",{a:secretCount(P).n,b:secretCount(P).max})}</span></div>
       <div class="r"><span>${T("У зеркала")}</span><span>${P.mark==="по_памяти"?T("пошёл по памяти"):P.mark?T("оставил всё в телефоне"):"—"}</span></div>
       <div class="r"><span>${T("Награды")}</span><span>${T("{a} из {b}",{a:got,b:list.length})}</span></div>
+      <div class="r"><span>${T("Находки")}</span><span>${T("{a} из {b}",{a:findsCount(P).n,b:findsCount(P).max})}</span></div>
       <div class="r"><span>${T("В пути")}</span><span>${fmtElapsed(P.elapsed)}</span></div></div>
       <button class="share" id="shareBtn">${T("Поделиться карточкой")}</button>`
-    : `<div class="foot">${ic("arch")}<p>${T("Карта пути откроется в финале — у двери Абу Бакра.")}</p></div>`;
-  const head = `<h1 class="scr">${T("Награды")}</h1><p class="ach-count tnum">${T("{a} из {b}",{a:got,b:list.length})}</p><div class="ach">${badges}</div>`;
+    : `<div class="foot">${ic("arch")}<p>${T("Карта пути откроется в финале — у последней двери.")}</p></div>`;
+  const sw = `<div class="awsw" role="tablist"><button data-aw="badges" class="${AW_VIEW==="badges"?"on":""}">${T("Знаки")}</button><button data-aw="finds" class="${AW_VIEW==="finds"?"on":""}">${T("Находки")}</button></div>`;
+  if (AW_VIEW === "finds" && P.mode !== "card") return `<h1 class="scr">${T("Находки")}</h1>${sw}${findsHTML(P)}`;
+  const head = `<h1 class="scr">${T("Награды")}</h1>${P.mode==="card"?"":sw}<p class="ach-count tnum">${T("{a} из {b}",{a:got,b:list.length})}</p><div class="ach">${badges}</div>`;
   // mode=card (кнопка «Моя карточка» после финала) — карточка наверху (ТЗ §3.6)
   if (P.mode === "card") return `<h1 class="scr">${T("Карточка пути")}</h1>${card}<div style="height:18px"></div>${head}`;
   return `${head}${card}`;
@@ -1143,7 +1358,8 @@ function topHTML(P){
   const role = ROLES[P.role], fin = P.finale ? FINALES[P.finale] : null;
   const st = stageOf(P);
   const line1 = `${P.name||T("Путник")}${role ? " · "+role.nm : ""}`;
-  const line2 = fin ? `${fin.nm}${role?"-"+role.nm:""}` : (role ? STAGES[st] : T("Путь ещё не начат"));
+  // п.21: снимок от бота без роли = игрок уже на Т1 (бот не шлёт меню до /start и имени)
+  const line2 = fin ? `${fin.nm}${role?"-"+role.nm:""}` : (role ? STAGES[st] : (REAL && !P._empty ? T("Т1 · Абулкасым") : T("Путь ещё не начат")));
   const ch = +P.charges||0;
   return `<div class="hdline"><span class="hnm">${esc(line1)}</span><span class="hst">${role ? `<span class="ok">${ic("check")}</span>` : ""}${esc(line2)}</span></div>
     <div class="crest"><img src="img/ui/logo-mark.svg" alt=""></div>
@@ -1207,6 +1423,9 @@ function bind(P){
   if (rg){ rg.oninput=()=>{ demo.stage=+rg.value; render(); }; }
   const det = document.querySelector('details.demo');
   if (det) det.ontoggle = ()=> sessionStorageSet('demoOpen', det.open ? "1":"0");
+  document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{ AW_VIEW=b.dataset.aw; haptic();
+    document.getElementById('tab-awards').innerHTML = awardsTab(P, stageOf(P)); bind(P); });
+  document.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>openFind(P, b.dataset.find));
   const go = document.getElementById('goBtn');
   if (go) go.onclick = ()=> goWalk(stageOf(P));
   document.querySelectorAll('[data-harm]').forEach(b=>b.onclick=()=>{

@@ -43,7 +43,7 @@
   .controls{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:4px;}
   .meter{font-size:13px; color:#c9b894;}
   .meter b{color:#e7b15a;}
-  .btn{appearance:none; border:none; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:600;
+  .btn{appearance:none; min-height:44px; border:none; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:600;
     background:#33291f; color:#e9dcc4; cursor:pointer;}
   .btn.gold{background:var(--gold); color:#241d10;}
   .btn:disabled{opacity:.4;}
@@ -231,11 +231,11 @@ function success(viaReveal){
   if(!viaReveal){
     r.className='result show ok'; who.textContent=T('АБУ БАКР');
     txt.textContent=T('Ты вернул то, чего не хватало. Так знание и переживает своего создателя — не в одной книге, а в правиле, которое можно повторить и восстановить. Ты прочёл не камень, а закон.');
-    key.style.display='inline-block'; key.textContent=T('🔑 Ключ получен: Правило формы');
+    key.style.display='inline-block'; key.textContent=T('🔑 Ключ получен: Рука мастера');
   } else {
     r.className='result show fail'; who.textContent=T('АБУ БАКР');
     txt.textContent=T('Вот он. Не вини себя — отражение легко спутать с повтором, и в этом вся разница. Теперь ты увидел её. Запомни: чинить можно лишь то, чьё правило понял.');
-    key.style.display='inline-block'; key.textContent=T('🔑 Ключ получен: Правило формы (со стиранием)');
+    key.style.display='inline-block'; key.textContent=T('🔑 Ключ получен: Рука мастера (со стиранием)');
   }
   r.scrollIntoView({behavior:'smooth', block:'center'});
   sendResult(viaReveal);
@@ -256,7 +256,7 @@ function sendResult(viaReveal){
 }
 
 /* init */
-const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand();}
+const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand(); if(tg.isVersionAtLeast&&tg.isVersionAtLeast('6.1')){try{tg.setHeaderColor('#1c1814');tg.setBackgroundColor('#1c1814');}catch(e){}}}  // шапка и фон Telegram под экран (Дизайн §1)
 renderBand(); renderCands(); setEros();
 </script>
 </body>

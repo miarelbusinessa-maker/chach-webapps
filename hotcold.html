@@ -62,7 +62,7 @@
 var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
 (function(){
   const tg = window.Telegram && window.Telegram.WebApp;
-  try{ tg && tg.ready(); tg && tg.expand(); }catch(e){}
+  try{ tg && tg.ready(); tg && tg.expand(); if(tg && tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')){ tg.setHeaderColor('#14131f'); tg.setBackgroundColor('#14131f'); } }catch(e){}  // шапка и фон Telegram под экран (Дизайн §1)
 
   // ---- параметры (URL переопределяет дефолты) ----
   const p = new URLSearchParams(location.search);

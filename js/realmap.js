@@ -185,7 +185,7 @@
       }
     });
     const f = R.extras && R.extras.fountain;
-    if (f && st >= f.min_stage) mk(`<div class="ex"></div><div class="lb sec">${esc(f.name)}</div>`, [f.lng, f.lat]);
+    if (f && st >= f.min_stage) mk(`<div class="ex"></div><div class="lb sec">${esc(tr(f.name))}</div>`, [f.lng, f.lat]);
     // игрок: последняя точка трансляции моложе 10 минут (в демо — условная позиция)
     lastPos = null;
     if (P.last && typeof P.last.lat === "number" && (!P.last.ts || Date.now() / 1000 - P.last.ts < 600)) lastPos = [P.last.lng, P.last.lat];

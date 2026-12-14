@@ -45,7 +45,7 @@
   .rule b{color:#e7b15a;}
   .controls{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:6px;}
   .meter{font-size:13px; color:#c9b894;} .meter b{color:#e7b15a;}
-  .btn{appearance:none; border:none; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:600;
+  .btn{appearance:none; min-height:44px; border:none; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:600;
     background:#33291f; color:#e9dcc4; cursor:pointer;} .btn:disabled{opacity:.4;}
   .progress{font-size:12px; color:#9a8c72;}
   .result{margin-top:12px; border-radius:12px; padding:14px; display:none;}
@@ -234,7 +234,7 @@ function sendResult(viaReveal){
   else { toast(T('Результат боту: ')+JSON.stringify(payload)); console.log('sendData ->',payload); }
 }
 
-const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand();}
+const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand(); if(tg.isVersionAtLeast&&tg.isVersionAtLeast('6.1')){try{tg.setHeaderColor('#1c1814');tg.setBackgroundColor('#1c1814');}catch(e){}}}  // шапка и фон Telegram под экран (Дизайн §1)
 buildBoard();
 document.getElementById('prog').textContent=T('{a} / {b} линий',{a:0,b:STEPS});
 </script>

@@ -125,7 +125,7 @@ const ROLES = {
   wanderer:{nm:"Странник",em:"🌿", build:"путь следа — доступ к скрытому"},
 };
 const FINALES = {
-  keeper: {nm:"Хранитель", em:"🛡️", line:"Замок Абу Бакра отперт твоим делом."},
+  keeper: {nm:"Хранитель", em:"🛡️", line:"Последний замок отперт твоим делом."},
   witness:{nm:"Свидетель", em:"👁️", line:"Дверь приоткрыта. Вернись хранителем."},
   passer: {nm:"Прохожий",  em:"🚶", line:"Замок остался заперт — в этот раз. Он ждёт."},
 };
@@ -134,7 +134,7 @@ const VOICE = {
   normal:{lab:"Город помнит тебя."},
   faded: {lab:"Город гаснет — память выцветает."},
 };
-const ROUTE = ["Абулкасым","Кукельдаш","Чорсу","Хазрати Имам"];
+const ROUTE = ["Абулкасым","Кукельдаш","Чорсу","Последняя дверь"];
 const ABIL = {
   "Взгляд чертёжника":"Т1 · бесплатная подсказка формы дальше по пути",
   "Право переспросить":"Т1 · безштрафный вопрос боту",
@@ -244,7 +244,7 @@ function artifactsHTML(){
   const abil = (P.abilities||[]);
   const abilHTML = abil.length
     ? abil.map(a=>`<div class="ability"><div class="an">✨ ${esc(a)}</div>${ABIL[a]?`<div class="ad">${esc(ABIL[a])}</div>`:""}</div>`).join("")
-    : `<p class="empty">Дар Абу Бакра ещё не раскрыт.</p>`;
+    : `<p class="empty">Дар Хранителя ещё не раскрыт.</p>`;
   const secs = (P.secrets||[]);
   const secHTML = `<div class="chips">${
     secs.map(s=>{const o=SECRETS[s]||{nm:s,em:"💠"}; return `<span class="chip"><span class="ic">${o.em}</span>${esc(o.nm)}</span>`;}).join("")
@@ -258,11 +258,11 @@ function artifactsHTML(){
     const rn = {keeper:"Карта пути — печать Хранителя", witness:"Карта пути — отметина Свидетеля", passer:"Карта пути — запертый замок"}[P.finale];
     relic = `<div class="relic"><span class="em">${fin.em}</span><div><div class="rn">${esc(rn)}</div><div class="rd">${esc(fin.line)}</div></div></div>`;
   } else {
-    relic = `<div class="relic locked"><span class="em">🗝️</span><div><div class="rn">Артефакт судьбы</div><div class="rd">Ещё в пути — раскроется у двери Абу Бакра.</div></div></div>`;
+    relic = `<div class="relic locked"><span class="em">🗝️</span><div><div class="rn">Артефакт судьбы</div><div class="rd">Ещё в пути — раскроется у последней двери.</div></div></div>`;
   }
   return `<div class="panel"><p class="label">Найденные артефакты</p>
     <p class="label" style="margin-top:2px">Ключи</p>${keysHTML}
-    <p class="label" style="margin:13px 0 9px">Дар Абу Бакра</p>${abilHTML}
+    <p class="label" style="margin:13px 0 9px">Дар Хранителя</p>${abilHTML}
     <p class="label" style="margin:13px 0 9px">Секреты</p>${secHTML}${invHTML}
     <p class="label" style="margin:13px 0 9px">Реликвия пути</p>${relic}
   </div>`;
