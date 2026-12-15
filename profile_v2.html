@@ -1325,6 +1325,13 @@ function openFind(P, id){
   el.onclick = e => { if (e.target === el) close(); };
 }
 
+/* T1-light (Мария 14.12): выбор игрока в холерный год (P.cholera = wait|night|crowd) — строка карточки финала */
+function choleraLine(P){
+  const t = {wait: T("В холерный год ты решил: ждать бумагу."),
+             night: T("В холерный год ты решил: похоронить ночью, тайком."),
+             crowd: T("В холерный год ты решил: идти к начальству со всеми.")}[P.cholera];
+  return t ? `<div class="cl cho">${esc(t)}</div>` : "";
+}
 function awardsTab(P, st){
   const list = achList(P), got = list.filter(a=>a[3]).length;
   const badges = list.map(a=>`<button class="badge${a[3]?' on':''}" data-tip="${esc(a[1]+': '+a[2])}">
@@ -1336,6 +1343,7 @@ function awardsTab(P, st){
       <div class="r"><span>${T("Ключи")}</span><span>${esc((P.keys||[]).map(k=>T(k)).join(" · ")||"—")}</span></div>
       <div class="r"><span>${T("Секреты")}</span><span>${T("{a} из {b}",{a:secretCount(P).n,b:secretCount(P).max})}</span></div>
       <div class="r"><span>${T("У зеркала")}</span><span>${P.mark==="по_памяти"?T("пошёл по памяти"):P.mark?T("оставил всё в телефоне"):"—"}</span></div>
+      ${choleraLine(P)}
       <div class="r"><span>${T("Награды")}</span><span>${T("{a} из {b}",{a:got,b:list.length})}</span></div>
       <div class="r"><span>${T("Находки")}</span><span>${T("{a} из {b}",{a:findsCount(P).n,b:findsCount(P).max})}</span></div>
       <div class="r"><span>${T("В пути")}</span><span>${fmtElapsed(P.elapsed)}</span></div></div>
