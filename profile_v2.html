@@ -676,7 +676,7 @@
   .realmap .maplibregl-marker.me-wrap{z-index:6}
   .mk .me{width:20px;height:20px;background:#007d89;border:3px solid #fff8e9;box-shadow:0 0 0 2px #004c57,0 1px 5px #21181077}
   .mk .me i{background:rgba(0,124,136,.35)}
-  .realmap .fog-canvas{opacity:.38}
+  .realmap .fog-canvas{opacity:1}
   .mapbtns button[data-map=walk]{min-height:50px;height:auto;font-size:12px;line-height:14px;padding:4px 0}
   .fog-action{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;text-align:left;
     margin:6px 0 10px;padding:8px 14px;border:1px solid #21403b;border-radius:11px;
@@ -1513,6 +1513,12 @@ function render(){
   bind(P);
   if (USE_REAL_MAP) mountRealMap(P, st);
 }
+function redrawMap(){
+  // A hidden map can measure 0×0. The previous viewport size may be
+  // unchanged on return, so MapLibre need not emit a resize event.
+  window.RealMap?.map?.resize();
+  window.RealMap?.fog?.request();
+}
 function showTab(t, h){
   CUR_TAB = t;
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id==="tab-"+t));
@@ -1520,7 +1526,7 @@ function showTab(t, h){
   ["map","quests","hero","awards"].forEach(x=>document.body.classList.toggle("t-"+x, x===t));
   if (h){ haptic(); window.scrollTo({top:0}); }
   if (h && t === "map") {
-    if (window.RealMap?.map) window.RealMap.map.resize();
+    redrawMap();
     refreshFromAPI();
   }
 }
@@ -1587,7 +1593,10 @@ function refreshFromAPI(){
   });
 }
 function resumeMap(){
-  if (!document.hidden && CUR_TAB === "map" && USE_REAL_MAP) refreshFromAPI();
+  if (!document.hidden && CUR_TAB === "map" && USE_REAL_MAP) {
+    redrawMap();
+    refreshFromAPI();
+  }
 }
 window.addEventListener("visibilitychange",resumeMap,true);
 window.addEventListener("pageshow",e=>{if (e.persisted) resumeMap();});

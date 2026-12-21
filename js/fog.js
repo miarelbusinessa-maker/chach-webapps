@@ -123,7 +123,7 @@
   }
 
   /* ───────── отрисовка ───────── */
-  const FOG = "rgba(226,212,188,0.84)";      // тёплый «бумажный» туман атласа
+  const FOG = "rgba(234,236,231,0.88)";      // прохладный туман на тёплой бумаге атласа
   const HAZE = "rgba(214,201,178,0.30)";     // дымка «тусклого голоса»
   const MAX_CIRCLES = 3000;
   const SCALE = 3;                            // offscreen в 1/3 разрешения
@@ -201,10 +201,10 @@
         const pat = g.createPattern(this.noise, "repeat");
         const o = map.project(map.getCenter()), c0 = map.project([69.24, 41.32]);
         g.save(); g.translate(((c0.x - o.x) / SCALE) % 256, ((c0.y - o.y) / SCALE) % 256);
-        g.globalAlpha = 0.45; g.fillStyle = pat; g.fillRect(-256, -256, ow + 512, oh + 512); g.restore();
+        g.globalAlpha = 0.74; g.fillStyle = pat; g.fillRect(-256, -256, ow + 512, oh + 512); g.restore();
       }
-      // тонируем облака в тёплый цвет бумаги атласа (серо-голубые облака на сепии смотрятся чужими)
-      g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(214,184,138,.35)"; g.fillRect(0, 0, ow, oh);   // source-atop сохраняет прозрачность тумана
+      // Лёгкая тонировка сохраняет контраст с открытой частью карты.
+      g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(214,184,138,.12)"; g.fillRect(0, 0, ow, oh);   // source-atop сохраняет прозрачность тумана
       g.globalCompositeOperation = "source-over";
       // вырезаем открытые клетки
       const zoom = map.getZoom(), lat = map.getCenter().lat;
