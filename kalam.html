@@ -1,0 +1,145 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Рука каллиграфа • Хранители Чача</title>
+<script src="js/i18n.js"></script>
+<script src="js/i18n.en.js"></script>
+<style>
+@font-face{font-family:A;src:url(kalam/Alegreya-700.woff2)}@font-face{font-family:P;src:url(kalam/PTSans-Regular.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#33251b;color:#322317;font:17px P,sans-serif}body:before{content:"";position:fixed;inset:0;background:url(kalam/girih-tile.svg);opacity:.13;z-index:-1}
+main{margin:auto;max-width:760px;min-height:100svh;background:linear-gradient(90deg,#9b652935,transparent 8% 92%,#9b652935),radial-gradient(ellipse at 48% 28%,#ffedc3,#dbb784),#e4cda5;background-blend-mode:normal,soft-light;box-shadow:0 0 48px #100a06aa;padding:0 5% 26px;padding-inline:clamp(15px,4vw,40px)}
+header{display:flex;align-items:center;gap:10px;border-bottom:1px solid #88674388;padding:13px 0;font:18px A}header img{width:38px}small{font:12px P;letter-spacing:1.6px;text-transform:uppercase;color:#792b1f}header small{margin-left:auto}
+article{position:relative;padding:22px 0 12px;isolation:isolate}article:after{content:"";position:absolute;inset:0 -4% 0 52%;background:url(kalam/kukeldash.jpg) center/cover;z-index:-1;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 30%,transparent 72%)}
+h1{font:clamp(29px,5.7vw,47px)/1.1 A;margin:5px 0 11px}p{margin:5px 0;line-height:1.3}article p{max-width:55%;font:italic 17px/1.35 Georgia}
+button,input,select,a{color:inherit;font:inherit;border:1px solid #967444;background:#fff4d534;padding:9px 13px;border-radius:5px;text-decoration:none;cursor:pointer;min-height:43px}button:hover,a:hover{background:#fff1c89c}button:disabled{opacity:.46;cursor:default}button:active{transform:translateY(1px)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#edit{margin:10px 0 14px;display:flex;justify-content:space-between;align-items:center}#edit button{border:0;border-bottom:1px dashed #89633f;border-radius:0;padding:3px 0;min-height:34px}#person{font:23px A}select{max-width:50%;font-size:16px}figure{margin:0;padding:7px;background:#f8e7bf;border:1px solid #785835;outline:1px solid #95744e;outline-offset:3px;box-shadow:0 5px 12px #4c301c38}canvas{width:100%;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#info{display:flex;justify-content:space-between;align-items:center;margin:17px 0 7px;font-size:15px}progress{width:100%;height:5px;display:block;accent-color:#666527;margin-bottom:16px}progress::-webkit-progress-bar{background:#bc9b69}progress::-webkit-progress-value{background:#636128}
+.tools button{flex:1;white-space:nowrap;font-size:16px;padding:7px 5px}.red,.red:hover{background:#872f20;color:#fff0ca;border:1px solid #692718;box-shadow:inset 0 0 0 3px #872f20,inset 0 0 0 4px #dbac755c;font:21px A;display:block;text-align:center;width:100%;margin-top:12px;padding:12px}
+footer{text-align:center;font-size:14px;color:#624831;margin-top:18px}dialog{max-width:min(92vw,610px);width:100%;background:#ead3a9;color:inherit;border:3px double #815832;padding:20px}dialog::backdrop{background:#231809bf}h2{font:29px A;margin:0 0 10px}dialog input{width:100%;margin:5px 0 12px;background:#fff2d4}dialog img{width:100%;margin-bottom:10px}dialog button{margin-top:9px;width:100%}#arab{text-align:right;font-size:27px}
+@media(max-width:530px){article p{font-size:15px;max-width:63%}article:after{left:60%;right:-4%;background-size:auto 85%;background-repeat:no-repeat}header{font-size:16px}header small,small{font-size:10px;letter-spacing:1px}header img{width:32px}article{padding-top:16px}#info{font-size:14px}.tools button{font-size:14px}select{font-size:14px;padding:6px}#person{font-size:20px}#guide{flex:1.4}}
+[hidden]{display:none!important}
+#edit button{max-width:48%;overflow-wrap:anywhere}
+dialog{max-height:90vh;overflow:auto}
+#delivery{font-size:15px}
+</style>
+<script>
+// Load the Telegram bridge only in a Mini App. Local drawing and PNG need no connection.
+if (location.protocol === 'https:' && location.hash.includes('tgWebApp') && !window.Telegram?.WebApp) {
+ const bridge = document.createElement('script');
+ bridge.src = 'https://telegram.org/js/telegram-web-app.js';
+ bridge.onload = () => { window.Telegram?.WebApp?.ready(); if (typeof updateDelivery==='function') updateDelivery(); };
+ document.head.appendChild(bridge);
+}
+</script>
+<main><header><img src="kalam/logo.svg" alt="">Хранители Чача<small>II · Кукельдаш</small></header>
+<article><small>Путь Мастера</small><h1>Рука каллиграфа</h1><p>«Веди калам справа налево. Дрогнет рука — оставь. По этому изгибу я тебя и узнаю».</p><small>Абу Бакр</small></article>
+<div id="edit"><button id="rename"><span id="person">Ввести имя</span>　✎</button><select id="mode" aria-label="Помощь калама"><option value="1">С подсказкой</option><option value=".43">Лёгкая помощь</option><option value="0">Свободная рука</option></select></div>
+<figure><canvas id="sheet" width="1200" height="600" aria-label="Обведи имя справа налево"></canvas></figure>
+<div id="info"><span id="tip" aria-live="polite">Сначала введи своё имя</span><b id="pct">0%</b></div><progress id="bar" aria-label="Обведено по образцу" value="0" max="100"></progress>
+<div class="row tools"><button id="undo">↶ Отменить</button><button id="guide">Скрыть образец</button><button id="clearAll">Очистить</button></div>
+<button class="red" id="finish" disabled>Посмотреть свиток</button>
+<footer>Коснись имени, чтобы изменить его. Рисуй пальцем или мышью.<br><img width="175" src="kalam/orn-divider.svg" alt=""></footer>
+</main>
+<dialog id="editor"><form id="form"><h2>Чьё имя на свитке?</h2><label>Имя<input id="who" maxlength="24" required></label><label>Образец<input id="arab" dir="rtl" lang="ar" maxlength="64" required></label>Запись арабской вязью приблизительная. Её можно исправить вручную. Смена имени очистит лист.<button class="red">На лист</button><button type="button" onclick="document.getElementById('editor').close()">Отмена</button></form></dialog>
+<dialog id="result"><h2>Рука мастера</h2><img id="scrollImg" alt="Свиток с твоей рукописью"><p>«Теперь у твоего имени есть почерк. Твой».</p><a class="red" id="save" download="Chach-Kalam.png">Сохранить свиток · PNG</a><p id="delivery" role="status"></p>
+<button class="red" id="confirmSeal" hidden>Поставить печать и вернуться в бот</button>
+<button onclick="document.getElementById('result').close()">Вернуться к письму</button></dialog>
+<script>
+const T=window.ChachaI18n?.T || (text=>text);
+const $=id=>document.getElementById(id),sheet=$('sheet'),ctx=sheet.getContext('2d'),make=()=>{let c=document.createElement('canvas');c.width=1200;c.height=600;return c.getContext('2d',{willReadFrequently:true})},mask=make(),ink=make(),W=1200,H=600;
+const img={};for(let k of ['orn-corner.svg','stamp.svg']){let i=img[k]=new Image;i.onload=()=>draw();i.src="kalam/"+k}
+let personName='',sample='',visible=true,lines=[],current=null,active=null,pixels,indices=[],start,score=0;
+let sent=false, readyToSeal=false;
+function layout(){
+ mask.clearRect(0,0,W,H);mask.textAlign='center';mask.direction='rtl';let size=400,m;
+ do{mask.font=size+'px "Geeza Pro","Traditional Arabic","Times New Roman",serif';m=mask.measureText(sample);size-=4}while((m.width>995||m.actualBoundingBoxAscent+m.actualBoundingBoxDescent>397)&&size>18)
+ mask.fillStyle='#704923';mask.fillText(sample,600,300+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,995);
+ pixels=mask.getImageData(0,0,W,H).data;indices=[];let right=0;
+ for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){let j=(W*y+x)*4+3;if(pixels[j]>100){indices.push(j);right=Math.max(right,x)}}
+ start=indices.length ? [right,300] : null;let best=Infinity;for(let j of indices){let n=(j-3)/4,x=n%W,y=Math.floor(n/W),d=(x-right+17)**2+(y-260)**2;if(d<best){best=d;start=[x,y]}}
+ refresh()
+}
+function draw(){
+ ctx.fillStyle='#f6e5bd';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#b6925e';ctx.lineWidth=2;ctx.strokeRect(3,3,1194,594);
+ for(let i=0;i<4;i++){ctx.save();ctx.translate(i%2?W:0,i>1?H:0);ctx.scale(i%2?-1:1,i>1?-1:1);if(location.protocol!=='file:' && img['orn-corner.svg']?.naturalWidth)ctx.drawImage(img['orn-corner.svg'],8,8,116,116);ctx.restore()}
+ if(visible){ctx.globalAlpha=.27;ctx.drawImage(mask.canvas,0,0);ctx.globalAlpha=1;if(!lines.length&&start){ctx.beginPath();ctx.arc(...start,14,0,7);ctx.fillStyle='#bb7714';ctx.fill();ctx.strokeStyle='#fff3c9';ctx.lineWidth=4;ctx.stroke()}}
+ ctx.drawImage(ink.canvas,0,0)
+}
+function refresh(){
+ let data=ink.getImageData(0,0,W,H).data,count=0;for(let i of indices)if(data[i]>80)count++;
+ score=Math.round(100*count/(indices.length||1));$('pct').textContent=score+'%';$('bar').value=score;
+ // No accuracy gate. Require actual ink on the sheet and movement, not a tap.
+ let length=0, area=0;
+ for(const stroke of lines){
+  for(let i=1;i<stroke.length;i++)
+   length+=Math.hypot(stroke[i][0]-stroke[i-1][0],stroke[i][1]-stroke[i-1][1]);
+ }
+ for(let i=3; i<data.length && area<100; i+=64) if(data[i]>80) area++;
+ readyToSeal=!!personName && length>=96 && area>=100;
+ $('tip').textContent=!personName?T('Сначала введи своё имя'):
+  !lines.length?(visible?T('Начни с золотой точки справа'):T('Веди калам справа налево')):
+  !readyToSeal?T('Продолжи штрих, пусть калам пройдёт по бумаге'):
+  !visible?T('Повтори один изгиб, который тебе понравился'):
+  score>=80?T('А теперь спрячь образец. Повтори любимый изгиб.'):T('Обведено по образцу');
+ $('guide').disabled=!personName;
+ $('undo').disabled=$('clearAll').disabled=!lines.length;
+ $('finish').disabled=!readyToSeal;
+ draw()
+}
+function snap(x,y,a){
+ if(!a)return [x,y];let sx=0,sy=0,n=0;
+ for(let j=-48;j<=48;j+=4)for(let i=-48;i<=48;i+=4){let X=Math.round(x+i),Y=Math.round(y+j),w=2304-i*i-j*j;if(w>0&&X>=0&&Y>=0&&X<W&&Y<H&&pixels[4*(Y*W+X)+3]>90){sx+=i*w;sy+=j*w;n+=w}}
+ return n?[x+a*sx/n,y+a*sy/n]:[x,y]
+}
+function dab(p,q){
+ let dx=q[0]-p[0],dy=q[1]-p[1],n=Math.ceil(Math.hypot(dx,dy)/3)||1;
+ ink.fillStyle='#302018';ink.beginPath();for(let i=1;i<=n;i++){let x=p[0]+dx*i/n,y=p[1]+dy*i/n;ink.moveTo(x+17,y-11);ink.ellipse(x,y,21,7,-.58,0,7)}ink.fill()
+}
+function point(e,last=false){
+ let r=sheet.getBoundingClientRect(),a=visible?+$('mode').value:0,p=snap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,a),q=current.at(-1)||p;
+ if(!last&&current.length){let f=.48+Math.min(.45,Math.hypot(p[0]-q[0],p[1]-q[1])/140);p=p.map((v,i)=>q[i]+(v-q[i])*f)}
+ current.push(p);dab(q,p)
+}
+sheet.onpointerdown=e=>{if(active!==null||e.button!==0)return;e.preventDefault();if(!personName){$('rename').click();return}
+ $('finish').disabled=$('clearAll').disabled=$('undo').disabled=$('guide').disabled=$('rename').disabled=true;
+ active=e.pointerId;sheet.setPointerCapture(active);current=[];lines.push(current);point(e);draw()};
+sheet.onpointermove=e=>{if(e.pointerId!==active)return;let ev=e.getCoalescedEvents?.();for(let v of ev?.length?ev:[e])point(v);draw()};
+sheet.onpointerup=sheet.onpointercancel=sheet.onlostpointercapture=e=>{if(e.pointerId!==active)return;if(e.type==='pointerup')point(e,true);active=null;current=null;$('rename').disabled=false;refresh()};
+function replay(){ink.clearRect(0,0,W,H);for(let l of lines)l.forEach((p,i)=>dab(l[i-1]||p,p));refresh()}
+$('undo').onclick=()=>{lines.pop();replay()};$('clearAll').onclick=()=>{lines=[];replay()};
+$('guide').onclick=()=>{visible=!visible;$('guide').textContent=visible?T('Скрыть образец'):T('Вернуть образец');refresh()};
+$('rename').onclick=()=>{$('who').value=personName;$('arab').value=sample;$('editor').showModal()};
+const table=Object.fromEntries([...'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz'].map((c,i)=>[c,'ا ب و گ د ي يو ژ ز ي ي ک ل م ن و پ ر س ت و ف خ تس چ ش شچ _ ي _ ا يو يا ا ب ک د ي ف گ ه ي ج ک ل م ن و پ ق ر س ت و و و کس ي ز'.split(' ')[i]]));
+$('who').oninput=()=>{$('arab').value=$('who').value.toLowerCase().replace(/[À-ÿ]/g,c=>c.normalize('NFD')[0]).replace(/sh/g,'ش').replace(/ch/g,'چ').replace(/kh/g,'خ').replace(/ya/g,'يا').replace(/./gu,c=>table[c]||c).replace(/_/g,'')};
+$('form').onsubmit=e=>{e.preventDefault();if(!$('arab').value.trim()||!$('who').value.trim())return;personName=$('who').value.trim();sample=$('arab').value.trim();$('person').textContent=personName;$('editor').close();lines=[];ink.clearRect(0,0,W,H);if(!visible)$('guide').click();layout()};
+function updateDelivery(){
+ const inTelegram=typeof window.Telegram?.WebApp?.sendData === 'function' &&
+  window.Telegram.WebApp.platform!=='unknown';
+ $('confirmSeal').hidden=!inTelegram;
+ $('confirmSeal').disabled=sent || !readyToSeal;
+ $('delivery').textContent=sent?T('Печать передана приложению Telegram. Проверь чат.'):
+  inTelegram?T('Сохрани свиток до выхода. Бот получит только отметку о выполнении.'):
+  T('Свиток можно сохранить здесь. Для передачи печати открой игру из бота.');
+}
+$('confirmSeal').onclick=()=>{
+ if(sent || !readyToSeal || !$('result').open || $('confirmSeal').hidden) return;
+ sent=true;
+ updateDelivery();
+ try {
+  window.Telegram.WebApp.sendData(JSON.stringify({app:'kalam',completed:true}));
+ } catch (error) {
+  sent=false;
+  updateDelivery();
+  $('delivery').textContent=T('Не удалось передать печать. Повтори попытку или сохрани свиток и отправь фото в чат.');
+ }
+};
+$('finish').onclick=()=>{
+ if(!readyToSeal || active!==null || $('result').open) return;
+ updateDelivery();
+ let out=make();out.canvas.height=940;out.fillStyle='#ead2a5';out.fillRect(0,0,W,940);out.textAlign='center';out.fillStyle='#782f20';out.font='34px P';out.fillText(T('Х Р А Н И Т Е Л И   Ч А Ч А     •     К У К Е Л Ь Д А Ш'),600,83);
+ let old=visible;visible=false;draw();out.drawImage(sheet,44,122,1112,556);visible=old;draw();
+ out.fillStyle='#352214';out.font='65px A';out.fillText(personName,600,783,735);out.font='32px P';out.fillText(T('Рука мастера')+'   ◆   '+new Date().toLocaleDateString(window.ChachaI18n?.lang==='en'?'en-GB':'ru-RU'),600,854);
+ if(location.protocol!=='file:' && img['stamp.svg'].naturalWidth)out.drawImage(img['stamp.svg'],970,705,180,180);
+ $('save').href=$('scrollImg').src=out.canvas.toDataURL();$('result').showModal()
+};
+layout();
+$('rename').click();
+</script></html>

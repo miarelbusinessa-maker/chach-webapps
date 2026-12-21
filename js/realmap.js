@@ -43,7 +43,7 @@
     } catch (e) { return false; }
   }
 
-  let map = null, fog = null, el = null, markers = [], ready = null, lastPos = null, fitDone = false, lastKey = "";
+  let map = null, fog = null, el = null, markers = [], ready = null, meMarker = null, expiry = null, fitDone = false, lastKey = "";
 
   function createMap() {
     el = document.createElement("div");
@@ -149,7 +149,28 @@
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-color": "#8b3022", "line-width": 3, "line-dasharray": [1.6, 1.4] } });
   }
-  function clearMarkers() { markers.forEach((m) => m.remove()); markers = []; }
+  function clearPosition() {
+    clearTimeout(expiry);
+    if (meMarker) meMarker.remove();
+    meMarker = null;
+  }
+  function clearMarkers() {
+    clearPosition();
+    markers.forEach((m) => m.remove());
+    markers = [];
+  }
+  function inMap(lng, lat) {
+    return Number.isFinite(lng) && Number.isFinite(lat)
+      && lng >= 69.15 && lng <= 69.36 && lat >= 41.24 && lat <= 41.40;
+  }
+  function showPosition(pos, ttl) {
+    clearPosition();
+    const d = document.createElement("div");
+    d.className = "mk me-wrap";
+    d.innerHTML = '<div class="me"><i></i></div>';
+    meMarker = new maplibregl.Marker({element:d}).setLngLat(pos).addTo(map);
+    if (ttl) expiry = setTimeout(clearPosition, ttl);
+  }
 
   function nextTarget(st) {
     const order = ["t1", "t2", "t3", "t4"];
@@ -186,11 +207,12 @@
     });
     const f = R.extras && R.extras.fountain;
     if (f && st >= f.min_stage) mk(`<div class="ex"></div><div class="lb sec">${esc(tr(f.name))}</div>`, [f.lng, f.lat]);
-    // игрок: последняя точка трансляции моложе 10 минут (в демо — условная позиция)
-    lastPos = null;
-    if (P.last && typeof P.last.lat === "number" && (!P.last.ts || Date.now() / 1000 - P.last.ts < 600)) lastPos = [P.last.lng, P.last.lat];
-    else if (P._demo) lastPos = demoPos(st);
-    if (lastPos) mk(`<div class="me"><i></i></div>`, lastPos, "me-wrap");
+    // A recent fix from the authenticated profile expires even if this tab stays open.
+    if (P._demo) showPosition(demoPos(st));
+    else if (P.last && Number.isFinite(P.last.ts) && inMap(P.last.lng, P.last.lat)) {
+      const age = Date.now() - P.last.ts * 1000;
+      if (age >= 0 && age < 600000) showPosition([P.last.lng, P.last.lat], 600000 - age);
+    }
   }
   function demoPos(st) {
     const R = ROUTE, p = R.points, k = R.secrets.kok_masjid, f = R.extras.fountain;
@@ -200,7 +222,7 @@
   /* подписи подложки: прятать Т4 до stage 5 и ненайденные секреты */
   function applyLabelFilter(P, st) {
     const hide = [];
-    if (st < 5) hide.push(...HIDE_T4);
+    if (st < 4) hide.push(...HIDE_T4);
     Object.keys(HIDE_SECRET).forEach((id) => { if (!(P.secrets || []).includes(id)) hide.push(...HIDE_SECRET[id]); });
     const nm = ["coalesce", ["get", "name:ru"], ["get", "name"], ""];
     const nm2 = ["coalesce", ["get", "name"], ""];
@@ -238,6 +260,7 @@
     host.appendChild(el);
     const names = (opts && opts.names) || ["Т1", "Т2", "Т3", "Т4"];
     Promise.all([ready, loadData()]).then(() => {
+      if (host.isConnected === false) return;
       map.resize();
       const cells = FogCells.openCells(ROUTE, P, st, P.fog_cells || null);
       fog.setCells(cells, P.voice === "faded");
@@ -255,18 +278,39 @@
           { padding: { top: 64, bottom: 64, left: 60, right: 70 }, maxZoom: 16.5, duration: 0 });   // обе метки с подписями целиком
         fitDone = true; lastKey = k;
       }
-      bindButtons(host, cells, st);
+      bindButtons(host, cells, st, P._demo);
     }).catch((e) => {
       console.warn("realmap", e);
       if (opts && opts.onFail) opts.onFail(e);
     });
   }
 
-  function bindButtons(host, cells, st) {
+  function bindButtons(host, cells, st, demo) {
     const me = host.querySelector("[data-map=me]"), all = host.querySelector("[data-map=all]");
     if (me) me.onclick = () => {
-      if (lastPos) map.flyTo({ center: lastPos, zoom: 17 });
-      else if (global.toast) global.toast(tr("Включи трансляцию геопозиции в чате — и я покажу, где ты."));
+      if (demo) { map.flyTo({center:demoPos(st), zoom:17}); return; }
+      if (me.disabled) return;
+      me.disabled = true;
+      const fail = () => {
+        me.disabled = false;
+        if (host.isConnected !== false && global.toast)
+          global.toast(tr("Не удалось определить место. Можно идти по карте без геопозиции."));
+      };
+      try {
+        // Only a tap may request a single fix. Do not persist, send it or unlock fog.
+        if (!global.navigator?.geolocation) return fail();
+        global.navigator.geolocation.getCurrentPosition(({coords}) => {
+          me.disabled = false;
+          if (host.isConnected === false) return;
+          if (!inMap(coords.longitude, coords.latitude)) {
+            if (global.toast) global.toast(tr("Ты за пределами карты старого Чача."));
+            return;
+          }
+          const pos = [coords.longitude, coords.latitude];
+          showPosition(pos, 600000);
+          map.flyTo({center:pos, zoom:17});
+        }, fail, {maximumAge:0, timeout:10000, enableHighAccuracy:true});
+      } catch (_) { fail(); }
     };
     if (all) all.onclick = () => fitAll(cells, st);
     const tg = host.querySelector("[data-map=art]");
@@ -274,7 +318,7 @@
       const on = map.getLayer("art") && map.getLayoutProperty("art", "visibility") !== "none";
       if (map.getLayer("art")) map.setLayoutProperty("art", "visibility", on ? "none" : "visible");
       tg.classList.toggle("on", on);
-      tg.setAttribute("aria-label", on ? "Рисованная карта" : "Карта улиц");
+      tg.setAttribute("aria-label", tr(on ? "Рисованная карта" : "Карта улиц"));
     };
   }
 

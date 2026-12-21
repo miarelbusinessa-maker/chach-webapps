@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://telegram.org; style-src 'unsafe-inline'; worker-src blob:; media-src blob: data:; connect-src https://worker-production-894d0676.up.railway.app wss://api.elevenlabs.io blob: data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Хранитель Чача</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#154742 0,#0b2929 42%,#051a1d 96%);color:#fff1d3;font:16px/1.45 system-ui,sans-serif}
+main{max-width:440px;min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;text-align:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));gap:14px}
+nav{display:flex;justify-content:space-between;align-items:center}
+button{background:transparent;border:0;cursor:pointer;font:inherit;border-radius:14px;min-height:44px;color:#f5ddad;touch-action:manipulation}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+nav button{padding:6px 10px;font-size:14px}
+#switch{border:1px solid #ddc38a60;min-width:54px}
+h1{font:normal clamp(31px,9vw,41px)/1.1 Georgia,serif;margin:7px 0 0;letter-spacing:-.025em}
+#lead{font:18px/1.4 Georgia,serif;margin:0;color:#e5dac1}
+#seal{width:clamp(112px,23vh,196px);max-width:65%;margin:8px auto;color:#f0c87d;filter:drop-shadow(0 0 22px #ffda7729)}
+#halo{transform-origin:center;opacity:.15}
+body[data-state=listening] #halo,body[data-state=speaking] #halo,body[data-state=connecting] #halo{animation:pulse 1.8s ease-in-out infinite alternate}
+body[data-state=speaking] #halo{animation-duration:.45s}
+@keyframes pulse{from{opacity:.16;transform:scale(.83)}to{opacity:.62;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#halo{animation:none!important}}
+#status{margin:0;min-height:48px;color:#f3d498;font-size:16px;display:grid;align-items:center}
+#status::after{content:"";width:30px;height:1px;background:#ddb1656b;margin:9px auto 0}
+#notice{font-size:14px;line-height:1.5;color:#c4d5cb;margin:0}
+#action{color:#142522;font-weight:650;background:linear-gradient(110deg,#ffe5ad,#e6b86b);border:1px solid #fbd48e;min-height:56px;padding:12px 15px;box-shadow:0 6px 18px #0002}
+#action[data-stop]{color:#ffefdc;background:#662f27;border-color:#e69a7d}
+@media(max-height:620px){main{gap:9px}#seal{width:96px;margin:0}#lead{font-size:16px}h1{font-size:29px}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main>
+<nav><button id="switch" type="button">EN</button><button id="close" type="button">Закрыть ×</button></nav>
+<h1 id="title">Хранитель Чача</h1>
+<p id="lead">О чём хочешь спросить старый город?</p>
+<svg id="seal" viewBox="-110 -110 220 220" aria-hidden="true" fill="none" stroke="currentColor">
+<circle id="halo" r="88" fill="#eab259" stroke="none"/>
+<circle r="102" stroke-dasharray="1.2 6.81" stroke-width="3"/><circle r="92"/><circle r="88" opacity=".5"/>
+<path d="M0-88 24-58 62-62 58-24 88 0 58 24 62 62 24 58 0 88-24 58-62 62-58 24-88 0-58-24-62-62-24-58Z" fill="#0b312f" stroke-width="2"/>
+<path d="M-44-44H44V44H-44Z M0-62 62 0 0 62-62 0Z" opacity=".65"/>
+<circle r="43" fill="#10413d"/>
+<g stroke-width="4" stroke-linecap="round"><rect x="-9" y="-25" width="18" height="32" rx="9"/><path d="M-17-3V0A17 17 0 0 0 17 0V-3 M0 17V25 M-8 25H8"/></g>
+</svg>
+<p id="status" role="status" aria-live="polite">Подготовка…</p>
+<p id="notice">Это ИИ, он может ошибаться. Во время разговора твой голос передаётся в ElevenLabs. Остановись в безопасном месте.</p>
+<button id="action" type="button" disabled>Начать разговор</button>
+</main>
+<script>
+(() => {
+'use strict';
+const API_BASE = "https://worker-production-894d0676.up.railway.app";
+const tg = window.Telegram?.WebApp;
+const $ = id => document.getElementById(id);
+const btn = $('action');
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+const labels = {
+  title:['Хранитель Чача','Keeper of Chach'],
+  lead:['О чём хочешь спросить старый город?','What would you ask the old city?'],
+  notice:['Это ИИ, он может ошибаться. Во время разговора твой голос передаётся в ElevenLabs. Остановись в безопасном месте.','This is an AI and it can make mistakes. During the conversation, your voice goes to ElevenLabs. Stop somewhere safe.'],
+  close:['Закрыть ×','Close ×'],start:['Начать разговор','Start conversation'],
+  stop:['Завершить разговор','End conversation'],cancel:['Отменить','Cancel'],
+  loading:['Подготовка…','Getting ready…'],ready:['При первом разговоре разреши доступ к микрофону.','Allow microphone access when prompted.'],
+  checking:['Проверяю доступ…','Checking access…'],connecting:['Подключаюсь. Разреши доступ к микрофону.','Connecting. Allow microphone access.'],
+  speaking:['Хранитель говорит','The Keeper is speaking'],listening:['Слушаю тебя…','I’m listening…'],
+  ending:['Завершаю разговор…','Ending conversation…'],ended:['До встречи в старом городе.','Until we meet again in the old city.'],
+  expired:['Снова открой Хранителя через /guide в личном чате с ботом.','Reopen the Keeper with /guide in your private bot chat.'],
+  denied:['Хранитель доступен во время игры после выбора роли.','The Keeper is available during a quest after choosing a role.'],
+  limit:['Слишком много звонков. Продолжай путь в чате и попробуй позже.','Too many calls. Continue in the chat and try again later.'],
+  unavailable:['Хранитель сейчас недоступен. Можно продолжить игру в чате.','The Keeper is unavailable. You can continue the quest in the chat.'],
+  offline:['Нет сети. Вернись, когда появится связь.','You are offline. Try again when you have a connection.'],
+  microphone:['Нет доступа к микрофону. Проверь разрешения Telegram и устройства.','Check the microphone permissions for Telegram and your device.'],
+  failed:['Связь прервалась. Можно попробовать снова.','Connection lost. You can try again.'],
+  unsupported:['Здесь нет доступа к голосовой связи. Попробуй обновить Telegram.','Voice chat is unavailable here. Try updating Telegram.']
+};
+const tr = key => labels[key][lang === 'en' ? 1 : 0];
+let call = null, state = 'loading', stopping = false, sdkLoaded = false;
+function blocked() {
+  if (!tg?.initData) return 'expired';
+  if (navigator.onLine === false) return 'offline';
+  if (!API_BASE || !API_BASE.startsWith('https://') || new URL(API_BASE).origin !== API_BASE) return 'unavailable';
+  if (!navigator.mediaDevices?.getUserMedia) return 'unsupported';
+  if (!sdkLoaded) return 'loading';
+  if (!window.ChachVoice?.startSession) return 'unavailable';
+  return '';
+}
+function render(next) {
+  state = next;
+  document.documentElement.lang = lang;
+  document.body.dataset.state = state;
+  document.title = tr('title');
+  for (const id of ['title','lead','notice','close']) $(id).textContent = tr(id);
+  $('switch').textContent = lang === 'ru' ? 'EN' : 'RU';
+  $('switch').disabled = !!call || stopping;
+  $('status').textContent = tr(state);
+  btn.textContent = tr(call ? (call.session ? 'stop' : 'cancel') : 'start');
+  btn.toggleAttribute('data-stop', !!call);
+  btn.disabled = stopping || (!call && (!!blocked() || ['denied','expired'].includes(state)));
+}
+async function finish(reason, current = call) {
+  if (!current || call !== current) return;
+  call = null;
+  stopping = true;
+  clearTimeout(current.timer);
+  current.controller.abort();
+  render('ending');
+  try { await current.session?.endSession(); } catch {}
+  stopping = false;
+  render(blocked() || reason);
+}
+async function begin() {
+  if (stopping || call) return;
+  if (blocked()) return render(blocked());
+  const current = {controller:new AbortController()};
+  call = current;
+  render('checking');
+  current.timer = setTimeout(() => finish('failed',current), 12000);
+  try {
+    const res = await fetch(API_BASE + '/api/guide/session', {
+      method:'GET', credentials:'omit', cache:'no-store', redirect:'error',
+      referrerPolicy:'no-referrer', headers:{Authorization:'tma '+tg.initData}, signal:current.controller.signal
+    });
+    if (current !== call) return;
+    if (!res.ok) return finish(({401:'expired',403:'denied',429:'limit'})[res.status] || 'unavailable', current);
+    const {signed_url:signedUrl} = await res.json();
+    if (current !== call) return;
+    const url = new URL(signedUrl);
+    if (url.origin !== 'wss://api.elevenlabs.io' || url.username || url.password ||
+        url.pathname !== '/v1/convai/conversation' || url.hash || !url.searchParams.get('conversation_signature')) {
+      return finish('unavailable', current);
+    }
+    clearTimeout(current.timer);
+    current.timer = setTimeout(() => finish('failed',current), 45000);
+    render('connecting');
+    // The SDK alone requests microphone access, after a tap and a successful access check.
+    const session = await window.ChachVoice.startSession({
+      signedUrl, connectionType:'websocket', overrides:{agent:{language:lang}},
+      onModeChange:({mode}) => { if (current === call) render(mode === 'speaking' ? 'speaking' : 'listening'); },
+      onError:() => finish('failed',current),
+      onDisconnect:info => finish(info?.reason === 'error' ? 'failed' : 'ended',current)
+    }, current.controller.signal);
+    if (current !== call) { await session.endSession(); return; }
+    clearTimeout(current.timer);
+    current.session = session;
+    render(state === 'speaking' ? 'speaking' : 'listening');
+  } catch (err) {
+    const micError = ['NotAllowedError','NotFoundError','SecurityError','NotReadableError'].includes(err?.name);
+    await finish(micError ? 'microphone' : 'failed', current);
+  }
+}
+btn.onclick = () => call ? finish('ended') : begin();
+$('switch').onclick = () => { if (!call && !stopping) { lang = lang === 'ru' ? 'en' : 'ru'; render(state); } };
+$('close').onclick = () => { finish('ended'); if (tg?.initData) tg.close(); else window.close(); };
+window.addEventListener('offline', () => call ? finish('offline') : render('offline'));
+window.addEventListener('online', () => { if (!call && !stopping) render(blocked() || 'ready'); });
+window.addEventListener('pagehide', () => finish('ended'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) finish('ended'); });
+tg?.onEvent?.('deactivated', () => finish('ended'));
+tg?.ready?.();
+render(blocked() || 'ready');
+if (tg?.initData && API_BASE) {
+  const sdk = document.createElement('script');
+  sdk.src = './guide-sdk.js';
+  sdk.onload = sdk.onerror = () => { sdkLoaded = true; render(blocked() || 'ready'); };
+  document.head.appendChild(sdk);
+}
+})();
+</script>
+</body>
+</html>

@@ -109,9 +109,10 @@
       const s = route.secrets[id];
       if (s && typeof s.lat === "number") addCircle(set, s.lng, s.lat, 35 * mult);
     });
-    const hasTrail = trail && trail.length;
-    if (hasTrail) {
-      const t = new Set(trail);
+    // A malformed or empty trail must not mask the stage-based fallback.
+    const t = new Set(Array.isArray(trail) ? trail.slice(0, 50000)
+      .filter(k => Number.isSafeInteger(k) && k >= 0 && k < N * N) : []);
+    if (t.size) {
       (P.voice === "faded" ? erode(t) : t).forEach((k) => set.add(k));
     } else {
       Object.values(route.segments || {}).forEach((sg) => {

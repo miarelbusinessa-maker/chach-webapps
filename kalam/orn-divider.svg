@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 16" width="240" height="16">
+<title>Разделитель: линия — ромбик — линия</title>
+<path d="M4 8H104M136 8H236" stroke="#b5a992" stroke-width="1" stroke-linecap="round"/>
+<path d="M112 8 120 2 128 8 120 14Z" fill="#cf9d42"/>
+<path d="M107 8 109.5 5.5 112 8 109.5 10.5ZM128 8 130.5 5.5 133 8 130.5 10.5Z" fill="none" stroke="#cf9d42" stroke-width="1"/>
+</svg>

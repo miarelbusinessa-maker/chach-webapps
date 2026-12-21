@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88">
+<title>Угловой орнамент — майолика</title>
+<path d="M0 0H84L88 3.5 84 7H0ZM0 0V84L3.5 88 7 84V0Z" fill="#16566c"/>
+<g fill="#cf9d42"><circle cx="68" cy="3.5" r="1.1"/><circle cx="3.5" cy="68" r="1.1"/><circle cx="76" cy="3.5" r="1.1"/><circle cx="3.5" cy="76" r="1.1"/></g>
+<path d="M0 0L60 0 A6.4 6.4 0 0 1 57.96 15.53 A6.4 6.4 0 0 1 51.96 30 A6.4 6.4 0 0 1 42.43 42.43 A6.4 6.4 0 0 1 30 51.96 A6.4 6.4 0 0 1 15.53 57.96 A6.4 6.4 0 0 1 0 60Z" fill="#16566c" stroke="#cf9d42" stroke-width="1.2"/>
+<path d="M50 0A50 50 0 0 1 0 50" fill="none" stroke="#cf9d42" stroke-width=".8"/>
+<path d="M40 0 28.28 11.72 28.28 28.28 11.72 28.28 0 40 -11.72 28.28 -28.28 28.28 -28.28 11.72 -40 0 -28.28 -11.72 -28.28 -28.28 -11.72 -28.28 -0 -40 11.72 -28.28 28.28 -28.28 28.28 -11.72Z" fill="#2e7d88" stroke="#cf9d42" stroke-width="1.2"/>
+<path d="M0 31.11 -31.11 0 -0 -31.11 31.11 -0Z" fill="none" stroke="#e6c879" stroke-width=".8"/>
+<g fill="#e6c879"><circle cx="45.12" cy="8.97" r="1.6"/><circle cx="38.25" cy="25.56" r="1.6"/><circle cx="25.56" cy="38.25" r="1.6"/><circle cx="8.97" cy="45.12" r="1.6"/></g>
+<path d="M17 0A17 17 0 0 1 0 17V0Z" fill="#c25a28" stroke="#cf9d42" stroke-width="1.2"/>
+<path d="M9 0A9 9 0 0 1 0 9" fill="none" stroke="#e6c879" stroke-width=".8"/>
+</svg>

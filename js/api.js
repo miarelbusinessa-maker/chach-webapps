@@ -10,7 +10,7 @@
   "use strict";
 
   /* Адрес API бота: "https://<домен>.up.railway.app" (без пути и без / в конце). Пусто = выключено. */
-  var ALLOWED_API_BASE = "";
+  var ALLOWED_API_BASE = "https://worker-production-894d0676.up.railway.app";
 
   var TIMEOUT_MS = 8000;
   var LOCAL_HOST = /^(127\.0\.0\.1|localhost)$/i;
