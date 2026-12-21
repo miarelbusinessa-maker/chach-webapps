@@ -629,5 +629,20 @@ ChachaI18n.add("en", {
  "Сохрани свиток до выхода. Бот получит только отметку о выполнении.": "Save your scroll before leaving. The bot will only receive a completion signal.",
  "Свиток можно сохранить здесь. Для передачи печати открой игру из бота.": "You can save your scroll here. To send your seal, open the game from the bot.",
  "Не удалось передать печать. Повтори попытку или сохрани свиток и отправь фото в чат.": "Couldn’t send the seal. Try again or save the scroll and send it as a photo in the chat.",
- "Х Р А Н И Т Е Л И   Ч А Ч А     •     К У К Е Л Ь Д А Ш": "K E E P E R S   O F   C H A C H     •     K U K E L D A S H"
+ "Х Р А Н И Т Е Л И   Ч А Ч А     •     К У К Е Л Ь Д А Ш": "K E E P E R S   O F   C H A C H     •     K U K E L D A S H",
+ "Настройки доступа": "Location settings",
+ "След из чата обновляется, пока карта открыта.": "Your trail from the chat updates while the map is open.",
+ "Чтобы туман рассеивался по твоим шагам, отправь /fog в чат и включи трансляцию геопозиции.": "To lift the fog as you walk, send /fog in the chat and share your live location.",
+ " км": " km",
+ " м": " m",
+ "До цели по прямой ≈ ": "Straight-line distance ≈ ",
+ "Определяю место…": "Finding you…",
+ "Ты здесь": "You are here",
+ "Метка из чата": "Location from chat",
+ "Метка из чата за пределами карты.": "The location from the chat is outside this map.",
+ "GPS не ответил. Выйди на открытое место и нажми «Ко мне» ещё раз.": "GPS timed out. Try “Find me” again in an open space.",
+ "Проверь геолокацию телефона и доступ Telegram. Затем нажми «Ко мне».": "Check location services and Telegram permissions, then tap “Find me”.",
+ "Разреши доступ к геопозиции в Telegram и нажми «Ко мне».": "Allow location access in Telegram, then tap “Find me”.",
+ "Место найдено за пределами карты.": "Found you outside this map.",
+ "Разреши геопозицию для этого окна в настройках телефона и повтори.": "Allow location access for this view in your device settings, then try again."
 });
