@@ -76,7 +76,7 @@
     "Polygon"
    ],
    "paint": {
-    "fill-color": "#8f9a86",
+    "fill-color": "#749998",
     "fill-opacity": 0.5
    }
   },
@@ -93,7 +93,7 @@
     "LineString"
    ],
    "paint": {
-    "line-color": "#8f9a86",
+    "line-color": "#356f77",
     "line-opacity": 0.5,
     "line-width": [
      "interpolate",
@@ -104,11 +104,11 @@
       "zoom"
      ],
      12,
-     1,
+     0.45,
      16,
-     4,
+     1.35,
      19,
-     9
+     3.5
     ]
    }
   },
@@ -177,7 +177,16 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#4a3a28",
+    "line-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     "path",
+     "#70411f",
+     "#473221"
+    ],
     "line-opacity": [
      "match",
      [
@@ -185,14 +194,14 @@
       "kind"
      ],
      "highway",
-     0.55,
+     0.85,
      "major_road",
-     0.45,
+     0.79,
      "minor_road",
-     0.32,
+     0.64,
      "path",
-     0.22,
-     0.2
+     0.76,
+     0.48
     ],
     "line-width": [
      "interpolate",
@@ -232,7 +241,7 @@
       "minor_road",
       1.6,
       "path",
-      0.9,
+      1.75,
       1
      ],
      19,
@@ -249,7 +258,7 @@
       "minor_road",
       5,
       "path",
-      2.2,
+      3.2,
       3
      ]
     ],
@@ -275,7 +284,15 @@
       ]
      ]
     ]
-   }
+   },
+   "filter": [
+    "!=",
+    [
+     "get",
+     "kind"
+    ],
+    "rail"
+   ]
   },
   {
    "id": "label-water",
@@ -376,7 +393,7 @@
     "has",
     "name"
    ],
-   "minzoom": 15,
+   "minzoom": 14,
    "layout": {
     "text-field": [
      "coalesce",
@@ -400,18 +417,20 @@
      [
       "zoom"
      ],
-     15,
-     10.5,
+     14,
+     11,
+     16,
+     13,
      18,
-     13
+     15
     ],
     "symbol-placement": "line",
     "text-max-angle": 30
    },
    "paint": {
-    "text-color": "#4a3a28",
-    "text-halo-color": "#ead5ae",
-    "text-halo-width": 1.6
+    "text-color": "#291a0f",
+    "text-halo-color": "#ffedc9",
+    "text-halo-width": 1.85
    }
   },
   {
