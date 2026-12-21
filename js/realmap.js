@@ -25,6 +25,16 @@
         fetch(abs("data/route.json")).then((r) => r.json()),
         fetch(abs("data/oldcity.geojson")).then((r) => r.json()),
       ]).then(([route, old]) => {
+        // Match the bot's walking destination at the Centre, including the visible pin.
+        const centre = {lat:41.33521, lng:69.24050};
+        Object.assign(route.points.t4, centre);
+        // End the travelled corridor at the nearest point on the recorded street.
+        const leg = route.segments?.d?.coords;
+        if (leg?.length) {
+          const dist = p => FogCells.distM(...p, centre.lng, centre.lat);
+          const end = leg.reduce((best,p,i) => dist(p) < dist(leg[best]) ? i : best, 0);
+          if (end > 0) leg.length = end + 1;
+        }
         ROUTE = route;
         OLD_RING = old.features[0].geometry.coordinates[0];
         OLD_CELLS = FogCells.polygonCells(OLD_RING);
@@ -60,6 +70,7 @@
         cooperativeGestures: false,
       });
       map.touchZoomRotate.disableRotation();
+      map.on("dragstart", () => { followLive = false; });
       map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
       fog = new FogLayer(map, { noiseUrl: abs("img/fog_noise.png") });
       const zc = () => el.classList.toggle("lowzoom", map.getZoom() < 15);   // мелкий зум — без подписей маркеров
@@ -96,7 +107,7 @@
         map.loadImage(abs("img/ui/map-art.jpg")).then((r) => {
           if (map.getLayer("art")) return;
           if (!map.hasImage("art")) map.addImage("art", r.data, { pixelRatio: 2 });
-          map.addLayer({ id: "art", type: "background", paint: { "background-pattern": "art", "background-opacity": 1 } });
+          map.addLayer({ id: "art", type: "background", layout:{visibility:streets ? "none" : "visible"}, paint: { "background-pattern": "art", "background-opacity": 1 } });
           if (map.getLayer("route-line")) map.moveLayer("route-line");
           map.triggerRepaint();
         }).catch((e) => console.warn("map-art", e));
@@ -169,7 +180,9 @@
     d.className = "mk me-wrap";
     d.innerHTML = '<div class="me"><i></i></div>';
     meMarker = new maplibregl.Marker({element:d}).setLngLat(pos).addTo(map);
-    if (ttl) expiry = setTimeout(clearPosition, ttl);
+    if (ttl) expiry = setTimeout(() => {
+      fix = null; clearPosition(); geoUI();
+    }, ttl);
   }
 
   function nextTarget(st) {
@@ -209,10 +222,7 @@
     if (f && st >= f.min_stage) mk(`<div class="ex"></div><div class="lb sec">${esc(tr(f.name))}</div>`, [f.lng, f.lat]);
     // A recent fix from the authenticated profile expires even if this tab stays open.
     if (P._demo) showPosition(demoPos(st));
-    else if (P.last && Number.isFinite(P.last.ts) && inMap(P.last.lng, P.last.lat)) {
-      const age = Date.now() - P.last.ts * 1000;
-      if (age >= 0 && age < 600000) showPosition([P.last.lng, P.last.lat], 600000 - age);
-    }
+    else syncPosition(P.last);
   }
   function demoPos(st) {
     const R = ROUTE, p = R.points, k = R.secrets.kok_masjid, f = R.extras.fountain;
@@ -239,13 +249,14 @@
   function stats(cells) {
     let n = 0;
     OLD_CELLS.forEach((k) => { if (cells.has(k)) n++; });
-    return Math.round((100 * n) / Math.max(1, OLD_CELLS.size));
+    return 100 * n / Math.max(1, OLD_CELLS.size);
   }
 
   function fitAll(cells, st) {
     const b = new maplibregl.LngLatBounds();
     let any = false;
-    cells.forEach((k) => { b.extend(FogCells.cellCenter(k)); any = true; });
+    if (fix) { b.extend(fix.pos); any = true; }
+    cells.forEach((k) => { const p = FogCells.cellCenter(k); if (inMap(...p)) { b.extend(p); any = true; } });
     const nxt = nextTarget(st);
     if (nxt) { const p = ROUTE.points[nxt]; b.extend([p.lng, p.lat]); any = true; }
     if (any) map.fitBounds(b, { padding: { top: 70, bottom: 64, left: 56, right: 70 }, maxZoom: 16.5, duration: 600 });
@@ -258,9 +269,10 @@
   function mount(host, P, st, opts) {
     if (!map && !ready) createMap();
     host.appendChild(el);
+    bindButtons(host, null, st, P._demo);
     const names = (opts && opts.names) || ["Т1", "Т2", "Т3", "Т4"];
     Promise.all([ready, loadData()]).then(() => {
-      if (host.isConnected === false) return;
+      if (host !== activeHost || host.isConnected === false) return;
       map.resize();
       const cells = FogCells.openCells(ROUTE, P, st, P.fog_cells || null);
       fog.setCells(cells, P.voice === "faded");
@@ -268,7 +280,7 @@
       drawRoute(st);
       drawMarkers(P, st, names);
       if (opts && opts.onStats) opts.onStats(stats(cells), cells);
-      const k = st + "|" + P.role;
+      const previousKey = lastKey, k = st + "|" + P.role;
       if (!fitDone || k !== lastKey) {             // начальный вид: текущая/следующая точка, зум 16
         const tgt = ROUTE.points[nextTarget(st) || "t4"];
         const cur = st >= 1 ? ROUTE.points[["t1", "t1", "t1", "t2", "t3", "t4", "t4"][st]] : tgt;
@@ -279,49 +291,179 @@
         fitDone = true; lastKey = k;
       }
       bindButtons(host, cells, st, P._demo);
+      setStreets(streets);
+      if (fix && !P._demo && k !== previousKey) focusNext = true;
+      focusFix();
     }).catch((e) => {
       console.warn("realmap", e);
       if (opts && opts.onFail) opts.onFail(e);
     });
   }
 
-  function bindButtons(host, cells, st, demo) {
-    const me = host.querySelector("[data-map=me]"), all = host.querySelector("[data-map=all]");
-    if (me) me.onclick = () => {
-      if (demo) { map.flyTo({center:demoPos(st), zoom:17}); return; }
-      if (me.disabled) return;
-      me.disabled = true;
-      const fail = () => {
-        me.disabled = false;
-        if (host.isConnected !== false && global.toast)
-          global.toast(tr("Не удалось определить место. Можно идти по карте без геопозиции."));
+  // One WebView, one position. A profile refresh replaces the DOM, not this request.
+  // A tap never writes coordinates to the profile, the fog, storage or the network.
+  const LIFE = 600000;
+  let activeHost = null, activeStage = 0, job = null, fix = null;
+  let notice = "", settings = null, focusNext = false, streets = false, followLive = true;
+  function control(selector) {
+    return activeHost && activeHost.isConnected !== false ? activeHost.querySelector(selector) : null;
+  }
+  function where(pos) {
+    const target = destination(activeStage);
+    if (!target) return "";
+    const d = FogCells.distM(pos[0], pos[1], target.lng, target.lat);
+    const length = d >= 1000 ? (d / 1000).toFixed(1) + tr(" км") : Math.round(d) + tr(" м");
+    return tr("До цели по прямой ≈ ") + length;
+  }
+  function geoUI() {
+    const button = control("[data-map=me]");
+    if (button) button.disabled = !!job;
+    const line = control("[data-geo-text]");
+    const pref = control("[data-geo-settings]");
+    if (pref) pref.hidden = !settings;
+    if (!line) return;
+    let summary = notice, detail = "";
+    if (job) summary = tr("Определяю место…");
+    else if (fix && !notice) {
+      summary = fix.local ? tr("Ты здесь") : tr("Метка из чата");
+      if (fix.accuracy > 0) summary += " · ±" + Math.ceil(fix.accuracy) + tr(" м");
+      detail = where(fix.pos);
+    }
+    line.textContent = [summary,detail].filter(Boolean).join("\n");
+    line.parentElement.hidden = !summary;
+  }
+  function setStreets(value) {
+    streets = value;
+    if (el) el.classList.toggle("streets", value);
+    if (map && map.getLayer("art"))
+      map.setLayoutProperty("art", "visibility", value ? "none" : "visible");
+    const btn = control("[data-map=art]");
+    if (btn) {
+      btn.classList.toggle("on", value);
+      btn.setAttribute("aria-label", tr(value ? "Рисованная карта" : "Карта улиц"));
+    }
+  }
+  function drawFix() {
+    clearPosition();
+    if (!fix) return geoUI();
+    const ttl = LIFE - (Date.now() - fix.time);
+    if (ttl <= 0 || ttl > LIFE) { fix = null; return geoUI(); }
+    showPosition(fix.pos, ttl);
+    geoUI();
+  }
+  function focusFix() {
+    if (!fix || !focusNext || !map || !ROUTE || !control("[data-map=me]")) return;
+    focusNext = false;
+    setStreets(true);
+    map.flyTo({center:fix.pos, zoom:17, duration:500});
+  }
+  function syncPosition(last) {
+    const now = Date.now(), time = last && last.ts * 1000;
+    const recent = last && Number.isFinite(last.ts) && time <= now && now - time < LIFE;
+    if (fix && (!fix.local && !recent || now - fix.time >= LIFE)) fix = null;
+    if (recent && (!fix || time > fix.time)) {
+      if (inMap(last.lng, last.lat)) {
+        focusNext = followLive;
+        fix = {pos:[last.lng, last.lat], time, local:false};
+        if (!settings) notice = "";
+      } else if (Number.isFinite(last.lng) && Number.isFinite(last.lat)) {
+        fix = null;
+        notice = tr("Метка из чата за пределами карты.");
+      }
+    }
+    drawFix();
+  }
+  function locate() {
+    if (job) return;
+    const ticket = {};
+    job = ticket;
+    notice = ""; settings = null;
+    geoUI();
+    const timeoutText = tr("GPS не ответил. Выйди на открытое место и нажми «Ко мне» ещё раз.");
+    const unavailable = tr("Проверь геолокацию телефона и доступ Telegram. Затем нажми «Ко мне».");
+    const denied = tr("Разреши доступ к геопозиции в Telegram и нажми «Ко мне».");
+    const timer = setTimeout(() => fail(timeoutText), 18000);
+    function finish() {
+      if (job !== ticket) return false;
+      clearTimeout(timer);
+      job = null;
+      return true;
+    }
+    function fail(message, manager) {
+      if (!finish()) return;
+      fix = null; focusNext = false; clearPosition();
+      notice = message;
+      settings = manager && typeof manager.openSettings === "function" ? manager : null;
+      geoUI();
+      if (!control("[data-geo-text]") && global.toast) global.toast(message);
+    }
+    function success(c) {
+      if (job !== ticket) return;
+      if (!c || !Number.isFinite(c.longitude) || !Number.isFinite(c.latitude) ||
+          Math.abs(c.longitude) > 180 || Math.abs(c.latitude) > 90) return fail(unavailable);
+      const pos = [c.longitude, c.latitude];
+      if (!inMap(...pos)) {
+        return fail([tr("Место найдено за пределами карты."),where(pos)].filter(Boolean).join("\n"));
+      }
+      finish();
+      const acc = c.horizontal_accuracy ?? c.accuracy;
+      fix = {pos, time:Date.now(), accuracy:Number.isFinite(acc) ? acc : null, local:true};
+      focusNext = followLive = true;
+      if (map && ROUTE && control("[data-map=me]")) { drawFix(); focusFix(); }
+      else geoUI();
+    }
+    function browser() {
+      if (!global.navigator?.geolocation) return fail(unavailable);
+      global.navigator.geolocation.getCurrentPosition(
+        p => success(p && p.coords), e => fail(e?.code === 1
+          ? tr("Разреши геопозицию для этого окна в настройках телефона и повтори.")
+          : e?.code === 3 ? timeoutText : unavailable),
+        {maximumAge:0, timeout:14000, enableHighAccuracy:true});
+    }
+    try {
+      const app = global.Telegram?.WebApp, lm = app?.LocationManager;
+      if (!lm || typeof lm.getLocation !== "function" || typeof lm.init !== "function" ||
+          (app.isVersionAtLeast && !app.isVersionAtLeast("8.0"))) return browser();
+      const read = () => {
+        if (job !== ticket) return;
+        try {
+          if (lm.isLocationAvailable === false) return fail(unavailable);
+          lm.getLocation(data => {
+            if (data) return success(data);
+            if (lm.isAccessRequested && !lm.isAccessGranted) return fail(denied, lm);
+            fail(unavailable);
+          });
+        } catch (_) { fail(unavailable); }
       };
-      try {
-        // Only a tap may request a single fix. Do not persist, send it or unlock fog.
-        if (!global.navigator?.geolocation) return fail();
-        global.navigator.geolocation.getCurrentPosition(({coords}) => {
-          me.disabled = false;
-          if (host.isConnected === false) return;
-          if (!inMap(coords.longitude, coords.latitude)) {
-            if (global.toast) global.toast(tr("Ты за пределами карты старого Чача."));
-            return;
-          }
-          const pos = [coords.longitude, coords.latitude];
-          showPosition(pos, 600000);
-          map.flyTo({center:pos, zoom:17});
-        }, fail, {maximumAge:0, timeout:10000, enableHighAccuracy:true});
-      } catch (_) { fail(); }
-    };
-    if (all) all.onclick = () => fitAll(cells, st);
-    const tg = host.querySelector("[data-map=art]");
-    if (tg) tg.onclick = () => {                // рисунок ↔ обычная карта улиц
-      const on = map.getLayer("art") && map.getLayoutProperty("art", "visibility") !== "none";
-      if (map.getLayer("art")) map.setLayoutProperty("art", "visibility", on ? "none" : "visible");
-      tg.classList.toggle("on", on);
-      tg.setAttribute("aria-label", tr(on ? "Рисованная карта" : "Карта улиц"));
-    };
+      if (lm.isInited) read(); else lm.init(read);
+    } catch (_) { fail(unavailable); }
   }
 
+  function bindButtons(host, cells, st, demo) {
+    activeHost = host; activeStage = st;
+    const me = control("[data-map=me]"), all = control("[data-map=all]");
+    if (me) me.onclick = () => {
+      if (demo) { if (map && ROUTE) map.flyTo({center:demoPos(st), zoom:17}); return; }
+      locate();
+    };
+    const pref = control("[data-geo-settings]");
+    if (pref) pref.onclick = () => {
+      try { settings?.openSettings(); }
+      catch (_) {
+        settings = null;
+        notice = tr("Проверь геолокацию телефона и доступ Telegram. Затем нажми «Ко мне».");
+        geoUI();
+      }
+    };
+    if (all) all.onclick = () => {
+      if (!cells) return;
+      followLive = false;
+      fitAll(cells, st);
+    };
+    const art = control("[data-map=art]");
+    if (art) art.onclick = () => setStreets(!streets);
+    geoUI();
+  }
   function destination(st) {
     if (!ROUTE) return null;
     const id = nextTarget(st);
