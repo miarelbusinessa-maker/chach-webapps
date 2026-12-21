@@ -60,7 +60,7 @@
     el.className = "realmap";
     const protocol = new pmtiles.Protocol();
     maplibregl.addProtocol("pmtiles", protocol.tile);
-    ready = fetch(abs("styles/parchment.json")).then((r) => r.json()).then((style) => {
+    ready = fetch(abs("styles/parchment.json?walk=20261221")).then((r) => r.json()).then((style) => {
       style.sources.protomaps.url = "pmtiles://" + abs("tiles/tashkent.pmtiles");
       style.glyphs = BASE + "fonts/{fontstack}/{range}.pbf";   // не через URL(): он экранирует { }
       map = new maplibregl.Map({
@@ -100,19 +100,8 @@
           map.setPaintProperty("landuse-park", "fill-pattern", "stipple");
         } catch (e) { /* стиль без этих слоёв — оставляем как есть */ }
       };
-      // макет А: рисованная карта старого города поверх подложки (картинка привязана к координатам, 2:3)
-      const art = () => {
-        // бесшовная текстура (рисунок, отражённый 2×2) постоянного масштаба: дома на рисунке не раздуваются при приближении
-        if (map.getLayer("art")) return;
-        map.loadImage(abs("img/ui/map-art.jpg")).then((r) => {
-          if (map.getLayer("art")) return;
-          if (!map.hasImage("art")) map.addImage("art", r.data, { pixelRatio: 2 });
-          map.addLayer({ id: "art", type: "background", layout:{visibility:streets ? "none" : "visible"}, paint: { "background-pattern": "art", "background-opacity": 1 } });
-          if (map.getLayer("route-line")) map.moveLayer("route-line");
-          map.triggerRepaint();
-        }).catch((e) => console.warn("map-art", e));
-      };
-      const onStyle = () => { engrave(); art(); };
+      // Keep streets and buildings geographically anchored at every zoom.
+      const onStyle = engrave;
       if (map.isStyleLoaded()) onStyle(); else map.once("style.load", onStyle);
       return new Promise((res) => { if (map.isStyleLoaded()) res(map); else map.once("style.load", () => res(map)); });
     });
@@ -130,7 +119,7 @@
   }
   /* каплевидный пин старой карты: острие — точно в координате */
   const PIN_H = 40;
-  const PLACE_IMG = { t1: "abulkasym", t2: "kukeldash", t3: "chorsu" };
+
   function pin(kind) {
     return `<svg class="pin pin-${kind}" width="30" height="${PIN_H}" viewBox="0 0 30 40" aria-hidden="true">
       <path d="M15 39C15 39 2.5 24.5 2.5 14.5a12.5 12.5 0 0 1 25 0C27.5 24.5 15 39 15 39Z"/><circle cx="15" cy="14.5" r="4.6"/></svg>`;
@@ -196,12 +185,11 @@
     clearMarkers();
     const R = ROUTE, sec = P.secrets || [];
     const nxt = nextTarget(st);
-    // макет А: гравюра здания на месте точки (пройденные и текущая цель; Т4 — никогда), сверху каплевидный пин и табличка
+    // Keep the footprint under the pin visible.
     const lastDone = ["t4", "t3", "t2", "t1"].find((id) => st >= POINT_STAGE[id]);
     ["t1", "t2", "t3", "t4"].forEach((id, i) => {
       const p = R.points[id], done = st >= POINT_STAGE[id], cur = !done && id === nxt;
       if (!done && !cur) return;
-      if (PLACE_IMG[id]) mk(`<img class="vign" src="img/ui/places/${PLACE_IMG[id]}.jpg" alt="">`, [p.lng, p.lat], "vign-wrap", { anchor: "bottom", offset: [0, 6] });
       const lab = id === "t4" && !done ? tr("Последняя дверь") : names[i];
       const tag = done && id === lastDone ? `<div class="tag">${tr("Пройден")}</div>` : "";
       mk(`${pin(done ? "done" : "cur")}<div class="plq${cur ? " keep" : ""}">${esc(lab)}</div>${tag}`, [p.lng, p.lat],
@@ -237,7 +225,7 @@
     const nm = ["coalesce", ["get", "name:ru"], ["get", "name"], ""];
     const nm2 = ["coalesce", ["get", "name"], ""];
     const ok = ["all", ["has", "name"], ...hide.flatMap((w) => [["!", ["in", w, nm]], ["!", ["in", w, nm2]]])];
-    [["label-roads", null],
+    [["label-roads", ["!=", ["get","kind"], "rail"]],
      ["label-water", ["==", ["geometry-type"], "Polygon"]],
      ["label-water-line", ["==", ["geometry-type"], "LineString"]],
      ["label-mahalla", ["in", ["get", "kind"], ["literal", ["neighbourhood", "macrohood"]]]]].forEach(([id, base]) => {
@@ -291,7 +279,7 @@
         fitDone = true; lastKey = k;
       }
       bindButtons(host, cells, st, P._demo);
-      setStreets(streets);
+
       if (fix && !P._demo && k !== previousKey) focusNext = true;
       focusFix();
     }).catch((e) => {
@@ -304,7 +292,7 @@
   // A tap never writes coordinates to the profile, the fog, storage or the network.
   const LIFE = 600000;
   let activeHost = null, activeStage = 0, job = null, fix = null;
-  let notice = "", settings = null, focusNext = false, streets = false, followLive = true;
+  let notice = "", settings = null, focusNext = false, followLive = true;
   function control(selector) {
     return activeHost && activeHost.isConnected !== false ? activeHost.querySelector(selector) : null;
   }
@@ -332,17 +320,6 @@
     line.textContent = [summary,detail].filter(Boolean).join("\n");
     line.parentElement.hidden = !summary;
   }
-  function setStreets(value) {
-    streets = value;
-    if (el) el.classList.toggle("streets", value);
-    if (map && map.getLayer("art"))
-      map.setLayoutProperty("art", "visibility", value ? "none" : "visible");
-    const btn = control("[data-map=art]");
-    if (btn) {
-      btn.classList.toggle("on", value);
-      btn.setAttribute("aria-label", tr(value ? "Рисованная карта" : "Карта улиц"));
-    }
-  }
   function drawFix() {
     clearPosition();
     if (!fix) return geoUI();
@@ -354,7 +331,6 @@
   function focusFix() {
     if (!fix || !focusNext || !map || !ROUTE || !control("[data-map=me]")) return;
     focusNext = false;
-    setStreets(true);
     map.flyTo({center:fix.pos, zoom:17, duration:500});
   }
   function syncPosition(last) {
@@ -460,8 +436,6 @@
       followLive = false;
       fitAll(cells, st);
     };
-    const art = control("[data-map=art]");
-    if (art) art.onclick = () => setStreets(!streets);
     geoUI();
   }
   function destination(st) {
