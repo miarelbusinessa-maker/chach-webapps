@@ -644,5 +644,17 @@ ChachaI18n.add("en", {
  "Проверь геолокацию телефона и доступ Telegram. Затем нажми «Ко мне».": "Check location services and Telegram permissions, then tap “Find me”.",
  "Разреши доступ к геопозиции в Telegram и нажми «Ко мне».": "Allow location access in Telegram, then tap “Find me”.",
  "Место найдено за пределами карты.": "Found you outside this map.",
- "Разреши геопозицию для этого окна в настройках телефона и повтори.": "Allow location access for this view in your device settings, then try again."
+ "Разреши геопозицию для этого окна в настройках телефона и повтори.": "Allow location access for this view in your device settings, then try again.",
+ "Открыть пеший маршрут": "Open walking directions",
+ "Схема прохождения без масштаба. Для пешего маршрута нажми «Идти».": "Quest diagram, not to scale. Tap “Go” for walking directions.",
+ "Бордовый пунктир показывает пройденный участок.": "The red dashed line shows the completed section.",
+ "Трансляция включена · след обновляется": "Sharing live location · updating trail",
+ "Рассеять туман": "Lift the fog",
+ "Запросить трансляцию геопозиции в чате": "Request live location sharing in chat",
+ "Проверь чат. Если запроса нет, нажми «Рассеять туман» под кнопкой «Мой путь» в боте.": "Check the chat. If the request is missing, tap “Lift the fog” below the map button in the bot.",
+ "Отправляю запрос в чат…": "Sending a request to the chat…",
+ "Трансляция уже идёт.": "Live location is already on.",
+ "Сначала ответь в чате на вопрос об удалении следа.": "Answer the map deletion prompt in the chat first.",
+ "Сейчас карта недоступна.": "The map is currently unavailable.",
+ "Запрос в чате. Вернись к боту и выбери, включать ли трансляцию.": "Request sent. Return to the chat to choose whether to share your live location."
 });
