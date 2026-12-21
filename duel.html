@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Хранители Чача — Дуэль внимания</title>
+<title>Изразец ученика · Чорсу</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n.en.js"></script>
@@ -25,7 +25,9 @@
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
   .tile{background:var(--cream);border:2px solid #3a3026;border-radius:10px;padding:3px;
     cursor:pointer;transition:transform .1s,border-color .15s;touch-action:manipulation;}
-  .tile:active{transform:scale(.94);}
+  .tile:enabled:active{transform:scale(.94);}
+  .tile:disabled{cursor:default;}
+  .tile:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:1px;}
   .tile.miss{animation:sh .35s;border-color:var(--bad);}
   .tile.found{border-color:var(--ok);box-shadow:0 0 0 3px rgba(46,139,87,.5);}
   .tile.hintring{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,74,.6);}
@@ -42,6 +44,9 @@
   .result p{margin:0 0 6px;font-size:15px;line-height:1.45;font-style:italic;}
   .key{display:inline-block;margin-top:4px;background:var(--gold);color:#241d10;font-weight:700;
     font-size:13px;padding:5px 10px;border-radius:8px;}
+  #continue{width:100%;margin-top:12px;background:var(--maj-d);color:#fff;}
+  #delivery{margin-top:8px;color:#f1d4a1;font-style:normal;}
+  #delivery:empty{display:none;}
   .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000;color:#fff;
     font-size:12px;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .25s;max-width:90%;text-align:center;}
   .toast.show{opacity:.92;}
@@ -49,28 +54,30 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>⚔️ Дуэль внимания · Чорсу</h1>
+  <h1>Изразец ученика · Чорсу</h1>
   <div class="voice">
-    <div class="who">АБУ БАКР</div>
-    <p>На этой стене сотня изразцов, и все как один. Но мастер оставил знак: один — не такой. Перевёрнут, помечен или пуст в сердцевине. Базар спешит мимо. Кто увидит первым — у того сегодня самый зоркий глаз. Не беги. Смотри.</p>
+    <div class="who">Проводник</div>
+    <p>Однажды мой ученик выложил стену изразцами и велел мне найти ошибку. Обед я в тот день пропустил. Вот тебе кусочек той стены.</p>
   </div>
 
   <div class="panel">
     <div class="grid" id="grid"></div>
-    <div class="rule" id="rule">Найди единственный изразец, что отличается от остальных.</div>
+    <div class="rule" id="rule">Коснись изразца, который отличается от остальных.</div>
     <div class="controls">
       <div class="meter">Стирание: <b id="erosion">0%</b></div>
-      <button class="btn" id="showAns" disabled>Показать ответ</button>
+      <button class="btn" id="showAns" disabled>Показать без заряда</button>
     </div>
   </div>
 
-  <div class="result" id="result">
-    <div class="who">АБУ БАКР</div>
+  <div class="result" id="result" aria-live="polite">
+    <div class="who">Проводник</div>
     <p id="resText"></p>
     <span class="key" id="resKey"></span>
+    <button class="btn" id="continue">Продолжить в чате</button>
+    <p id="delivery" role="status"></p>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 var T = window.ChachaI18n ? ChachaI18n.T : function (s, v) { return v ? String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }) : s; };   // L1: язык из ?d=
@@ -102,31 +109,40 @@ const ODD_KINDS=['invert','mark','nocenter'];
 let oddIndex = Math.floor(Math.random()*N);
 let oddKind  = ODD_KINDS[Math.floor(Math.random()*ODD_KINDS.length)];
 
-let attempts=0, erosion=0, done=false;
+let attempts=0, erosion=0, done=false, sent=false;
 const EROS=[10,15,20];
 const $=id=>document.getElementById(id);
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1900);}
+let toastTimer;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),1900);}
 function setEros(){$('erosion').textContent=erosion+'%';}
 
 function build(){
   const g=$('grid'); g.innerHTML='';
+  const patterns={
+    normal:T('бутон вверху, сердцевина, чистые углы'),
+    invert:T('бутон внизу, сердцевина, чистые углы'),
+    mark:T('бутон вверху, сердцевина, знак в углу'),
+    nocenter:T('бутон вверху, пустая середина, чистые углы')
+  };
   for(let i=0;i<N;i++){
-    const d=document.createElement('div');
+    const d=document.createElement('button'), kind=i===oddIndex ? oddKind : 'normal';
     d.className='tile'; d.dataset.i=i;
-    d.innerHTML = tileSVG(i===oddIndex ? oddKind : 'normal');
+    d.setAttribute('aria-label',T('Изразец {n} · {pattern}',{n:i+1,pattern:patterns[kind]}));
+    d.innerHTML = tileSVG(kind);
     d.onclick=()=>tap(i,d);
     g.appendChild(d);
   }
 }
 
 function tap(i, el){
-  if(done) return;
-  if(i===oddIndex){ done=true; el.classList.add('found'); win(false); return; }
-  attempts++; erosion+=EROS[Math.min(attempts-1,2)]; setEros();
+  if(done || el.disabled) return;
+  if(i===oddIndex){ el.classList.add('found'); win(false); return; }
+  el.disabled=true;
+  attempts++; erosion=Math.min(100,erosion+EROS[Math.min(attempts-1,2)]); setEros();
   el.classList.add('miss'); setTimeout(()=>el.classList.remove('miss'),360);
   if(attempts>=2) $('showAns').disabled=false;
-  toast(attempts===1 ? T('Не этот. Все одинаковы — ищи тот, что выбивается.')
-                     : T('Смотри на бутон сверху, на сердцевину, на углы. Один — не такой.'));
+  toast(attempts===1 ? T('Этот я тоже проверял. Поищи ещё.')
+                     : T('Сравни бутоны, сердцевины и уголки.'));
 }
 
 function revealOdd(){
@@ -135,25 +151,43 @@ function revealOdd(){
 }
 
 function win(viaReveal){
-  if(viaReveal){ done=true; revealOdd(); }
-  const hint = {invert:T('перевёрнут'), mark:T('помечен клеймом мастера'), nocenter:T('пуст в сердцевине')}[oddKind];
-  $('rule').innerHTML=T('Вот он — <b>{h}</b>. Один на сотню.',{h:hint});
+  if(done) return;
+  done=true;
+  $('toast').classList.remove('show');
+  $('showAns').disabled=true;
+  for(const tile of $('grid').children) tile.disabled=true;
+  if(viaReveal) revealOdd();
+  $('rule').textContent={invert:T('У него бутон смотрит вниз.'), mark:T('В углу золотая метка.'), nocenter:T('В середине звезды пусто.')}[oddKind];
   const r=$('result'); r.className='result show ok';
   $('resText').textContent = viaReveal
-    ? T('Вот он, отмеченный. В другой раз не торопись отвести взгляд — зоркость не в скорости, а в том, чтобы остановиться там, где спешат все.')
-    : T('Ты увидел. Сотня глаз скользнула мимо, а твой — остановился. Зоркость не в скорости — в внимании. Сегодня оно при тебе.');
-  $('resKey').textContent = viaReveal ? T('⚡ Заряд внимания (со стиранием)') : T('⚡ +Заряд внимания: зоркий глаз');
+    ? T('Видишь золотую рамку? Там ученик оставил свой знак.')
+    : T('Вот он! А я к тому времени уже и про ужин забыл.');
+  $('resKey').textContent = viaReveal ? T('Подсказка открыта · без заряда') : T('⚡ +1 заряд внимания');
   setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'center'}),250);
-  sendResult(viaReveal);
+  $('continue').onclick=()=>sendResult(viaReveal);
 }
-$('showAns').onclick=()=>{ if(!done) win(true); };
+$('showAns').onclick=()=>{ if(attempts>=2) win(true); };
 
 function sendResult(viaReveal){
+  if(!done || sent) return;
+  if(!tg || typeof tg.sendData!=='function'){
+    $('delivery').textContent=T('Чтобы сохранить результат, открой игру из чата с ботом.');
+    return;
+  }
   const payload={app:'duel', solved:true, via_reveal:viaReveal, hints:attempts,
-                 task:'attention_duel', found:oddKind, erosion:erosion, key:'sharp_eye'};
-  const tg=window.Telegram&&window.Telegram.WebApp;
-  if(tg&&tg.sendData){ try{ tg.sendData(JSON.stringify(payload)); setTimeout(()=>tg.close(),900);}catch(e){ toast(T('Отправлено боту (эмуляция)')); } }
-  else { toast(T('Результат боту: ')+JSON.stringify(payload)); console.log('sendData ->',payload); }
+                 task:'attention_duel', found:oddKind, erosion:erosion};
+  if(!viaReveal) payload.key='sharp_eye';
+  sent=true;
+  $('continue').disabled=true;
+  try{ tg.sendData(JSON.stringify(payload)); }
+  catch(e){
+    sent=false;
+    $('continue').disabled=false;
+    $('delivery').textContent=T('Не удалось отправить результат. Нажми ещё раз.');
+    return;
+  }
+  $('delivery').textContent='';
+  if(typeof tg.close==='function') setTimeout(()=>tg.close(),900);
 }
 
 const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready(); tg.expand(); if(tg.isVersionAtLeast&&tg.isVersionAtLeast('6.1')){try{tg.setHeaderColor('#1c1814');tg.setBackgroundColor('#1c1814');}catch(e){}}}  // шапка и фон Telegram под экран (Дизайн §1)
