@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Хранители Чача — Мой путь</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
 <script src="js/i18n.js"></script>
 <script src="js/i18n.en.js"></script>
 <!-- свои шрифты и токены: Дизайн-правила §2–3, без Google Fonts -->
@@ -16,7 +16,7 @@
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="vendor/pmtiles.js" defer></script>
 <script src="js/fog.js" defer></script>
-<script src="js/realmap.js" defer></script>
+<script src="js/realmap.js?gps=20261221" defer></script>
 <script src="js/api.js" defer></script>
 <style>
   /* Тема «Пергамент» — ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §1–6. Цвета — только токены из css/tokens.css */
@@ -672,6 +672,17 @@
   .pcard img.ce.fin{display:block; width:110px; height:110px; margin:6px auto 2px; filter:drop-shadow(0 3px 4px rgba(46,33,22,.35));}
   .mapbtns button[data-map=me]{height:auto;min-height:50px;padding:4px 0;font-size:12px;line-height:14px}
   .mapbtns button:disabled{opacity:.6;cursor:wait}
+  .realmap{isolation:isolate}
+  .realmap .maplibregl-marker.me-wrap{z-index:6}
+  .mk .me{width:20px;height:20px;background:#007d89;border:3px solid #fff8e9;box-shadow:0 0 0 2px #004c57,0 1px 5px #21181077}
+  .mk .me i{background:rgba(0,124,136,.35)}
+  .realmap.streets .fog-canvas{opacity:.54}
+  .geo-note{position:absolute;left:24px;top:12px;max-width:calc(100% - 107px);z-index:4;
+    font:600 14px/1.25 var(--sans);color:#3e2b19;background:#faedcfef;box-shadow:0 2px 5px #47290924;
+    border:1px solid #845a32;border-radius:10px;padding:8px 11px;white-space:pre-line;pointer-events:none}
+  .geo-note button{display:block;color:#fff8e7;background:#07595e;border:0;border-radius:7px;
+    padding:8px 11px;margin-top:6px;min-height:38px;pointer-events:auto;font:inherit}
+  .geo-note[hidden],.geo-note button[hidden]{display:none}
   .pcard[data-sets~="izrazets"]::before{border:3px double #137e83}
   .pcard[data-sets~="noch"]{outline:2px solid #bc8b2c;outline-offset:1px}
   .pcard .imprints{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:12px 0}
@@ -790,7 +801,7 @@ function secretCount(P){
   const avail = secretsFor(P.role), sec = P.secrets || [];
   return {n: sec.filter(id => avail.includes(id)).length, max: avail.length};
 }
-const STAGES = [T("У ворот Абулкасыма"),T("Абулкасым пройден"),T("Дорога к Кукельдашу"),T("Кукельдаш пройден"),T("Чорсу пройден"),T("У последней двери"),T("Финал")];
+const STAGES = [T("Т1 · Абулкасым"),T("Абулкасым пройден"),T("Дорога к Кукельдашу"),T("Кукельдаш пройден"),T("Чорсу пройден"),T("У последней двери"),T("Финал")];
 
 /* ═════════ данные: ?d= снимок от бота или демо ═════════ */
 function b64urlToString(s){
@@ -1046,7 +1057,7 @@ function mapTab(P, st){
     ? `<div class="parch-closed"><div><div class="ic">${ic("lantern")}</div><div class="t">${T("Ты идёшь по памяти. Карта вернётся у последней двери.")}</div>
         <div class="s">${T("Спроси у прохожего дорогу к Центру. Если нужно, открой карту в чате.")}</div></div></div>`
     : real
-      ? `<div class="realhost" id="realHost">${ROSE}<div class="mapbtns"><button data-map="art" aria-label="${T("Карта улиц")}">${ic("eye")}</button><button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
+      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns"><button data-map="art" aria-label="${T("Карта улиц")}">${ic("eye")}</button><button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
       : `${mapSVG(P, st)}${note}`;
   const pct = byMemory ? null : real ? null : opened;
   const C = 2*Math.PI*18;
@@ -1066,10 +1077,10 @@ function mapTab(P, st){
       ${st<6 && !byMemory ? `<button class="go" id="goBtn">${T("Идти")}</button>` : ""}</div>
     ${byMemory ? "" : `<p class="fine">${T("Туман рассеивается по мере прохождения. Геопозиция для этого не нужна.")}
       ${real && !P._demo ? T("«Ко мне» покажет тебя на карте один раз. Координаты останутся на устройстве.") : ""}
-      ${real && P.live === true && Array.isArray(P.fog_cells) && P.fog_cells.length ? T("На карте виден последний след из чата. Чтобы обновить его, открой карту заново.") : ""}</p>`}`;
+      ${real && !P._demo && P.mode !== "card" ? (P.live ? T("След из чата обновляется, пока карта открыта.") : T("Чтобы туман рассеивался по твоим шагам, отправь /fog в чат и включи трансляцию геопозиции.")) : ""}</p>`}`;
 }
 function setOpened(pct){
-  const b = document.getElementById('openedPct'); if (b) b.textContent = pct + "%";
+  const b = document.getElementById('openedPct'); if (b) b.textContent = pct > 0 && pct < 1 ? "<1%" : Math.round(pct) + "%";
   const r = document.getElementById('openedRing');
   if (r){ const C = 2*Math.PI*18; r.setAttribute('stroke-dashoffset', (C*(1-pct/100)).toFixed(1)); }
 }
@@ -1413,7 +1424,7 @@ function topHTML(P){
   // п.21: снимок от бота без роли = игрок уже на Т1 (бот не шлёт меню до /start и имени)
   const line2 = fin ? `${fin.nm}${role?"-"+role.nm:""}` : (role ? STAGES[st] : (REAL && !P._empty ? T("Т1 · Абулкасым") : T("Путь ещё не начат")));
   const ch = +P.charges||0;
-  return `<div class="hdline"><span class="hnm">${esc(line1)}</span><span class="hst">${role ? `<span class="ok">${ic("check")}</span>` : ""}${esc(line2)}</span></div>
+  return `<div class="hdline"><span class="hnm">${esc(line1)}</span><span class="hst">${role && st>0 ? `<span class="ok">${ic("check")}</span>` : ""}${esc(line2)}</span></div>
     <div class="crest"><img src="img/ui/logo-mark.svg" alt=""></div>
     <div class="who"><div class="nm">${esc(line1)}</div><div class="st">${esc(line2)}</div>
       <div class="vc"><span class="dot"></span>${esc((VOICE[P.voice]||VOICE.normal).lab)}</div>
@@ -1467,6 +1478,10 @@ function showTab(t, h){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
   ["map","quests","hero","awards"].forEach(x=>document.body.classList.toggle("t-"+x, x===t));
   if (h){ haptic(); window.scrollTo({top:0}); }
+  if (h && t === "map") {
+    if (window.RealMap?.map) window.RealMap.map.resize();
+    refreshFromAPI();
+  }
 }
 function bind(P){
   document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ demo.role=b.dataset.role; render(); });
@@ -1504,14 +1519,34 @@ function sameProfile(a, b){
   const strip = o => JSON.stringify(Object.assign({}, o, {elapsed:0}));
   return strip(a) === strip(b);
 }
+// Pull the signed-in player's trail only while the map is actually visible.
+let syncing = false, refreshTimer = null, lastCheck = 0;
 function refreshFromAPI(){
-  /* карточка из ?d= — итог прохождения: API её не обновляет (после /start игрок пуст) */
-  if (!REAL || REAL.mode === "card" || !window.ChachaAPI || !tg || !tg.initData) return;
-  ChachaAPI.fetchProfile(REAL, tg.initData, {mode: "live"}).then(fresh=>{
+  clearTimeout(refreshTimer);
+  if (syncing || !REAL || REAL.mode === "card" || !window.ChachaAPI || !tg?.initData) return;
+  const onMap = () => USE_REAL_MAP && CUR_TAB === "map" && !document.hidden && document.getElementById("realHost");
+  if (lastCheck && !onMap()) return;
+  if (lastCheck && Date.now() - lastCheck < 2000) {
+    refreshTimer = setTimeout(refreshFromAPI, 2100);
+    return;
+  }
+  lastCheck = Date.now();
+  syncing = true;
+  ChachaAPI.fetchProfile(REAL, tg.initData, {mode:"live"}).then(fresh=>{
     if (!fresh || !ChachaAPI.acceptProfile(REAL, fresh) || sameProfile(fresh, REAL)) return;
-    REAL = fresh; render();
-  }).catch(()=>{});
+    REAL = fresh;
+    render();
+  }).catch(()=>{}).finally(()=>{
+    syncing = false;
+    if (onMap() && REAL.live) refreshTimer = setTimeout(refreshFromAPI, 15000);
+  });
 }
+function resumeMap(){
+  if (!document.hidden && CUR_TAB === "map" && USE_REAL_MAP) refreshFromAPI();
+}
+window.addEventListener("visibilitychange",resumeMap,true);
+window.addEventListener("pageshow",e=>{if (e.persisted) resumeMap();});
+if (tg && typeof tg.onEvent === "function") tg.onEvent("activated",resumeMap);
 render();                                   // мгновенно: схема (библиотеки карты грузятся с defer)
 window.addEventListener('DOMContentLoaded', ()=>{
   USE_REAL_MAP = Q.get('map') !== 'svg' && !!(window.RealMap && RealMap.supported());
