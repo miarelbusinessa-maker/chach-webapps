@@ -16,7 +16,7 @@
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="vendor/pmtiles.js" defer></script>
 <script src="js/fog.js" defer></script>
-<script src="js/realmap.js?gps=20261221" defer></script>
+<script src="js/realmap.js?walk=20261221" defer></script>
 <script src="js/api.js" defer></script>
 <style>
   /* Тема «Пергамент» — ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §1–6. Цвета — только токены из css/tokens.css */
@@ -676,7 +676,26 @@
   .realmap .maplibregl-marker.me-wrap{z-index:6}
   .mk .me{width:20px;height:20px;background:#007d89;border:3px solid #fff8e9;box-shadow:0 0 0 2px #004c57,0 1px 5px #21181077}
   .mk .me i{background:rgba(0,124,136,.35)}
-  .realmap.streets .fog-canvas{opacity:.54}
+  .realmap .fog-canvas{opacity:.38}
+  .mapbtns button[data-map=walk]{min-height:50px;height:auto;font-size:12px;line-height:14px;padding:4px 0}
+  .fog-action{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;text-align:left;
+    margin:6px 0 10px;padding:8px 14px;border:1px solid #21403b;border-radius:11px;
+    background:linear-gradient(110deg,#133f40,#215951);color:#fff5dc;
+    box-shadow:inset 0 0 0 2px #e6c28455,0 2px 3px #502b1730;}
+  .fog-action .ico{width:25px;height:25px;color:#f3d699;stroke-width:1.6}
+  .fog-action .ico:last-child{width:17px;margin-left:auto}
+  .fog-action b{display:block;font:800 19px/21px var(--serif)}
+  .fog-action small,.fog-hint{display:block;font:400 14px/17px var(--sans)}
+  .fog-hint{margin:6px 0 10px;color:#503419}
+  .fog-hint:empty{display:none}
+  .fog-action:disabled{cursor:wait}
+  .fog-action:focus-visible{outline:3px solid #833821;outline-offset:2px}
+  .fog-live{display:flex;align-items:center;gap:8px;color:#153e35;margin:5px 0 10px;font:700 15px/20px var(--sans)}
+  @media (prefers-reduced-motion:no-preference){
+    .fog-action:not(:disabled):active{transform:translateY(1px)}
+    .fog-action:disabled .ico:first-child{animation:drift .85s alternate infinite ease-in-out}
+    @keyframes drift{to{transform:translateX(4px);opacity:.5}}
+  }
   .geo-note{position:absolute;left:24px;top:12px;max-width:calc(100% - 107px);z-index:4;
     font:600 14px/1.25 var(--sans);color:#3e2b19;background:#faedcfef;box-shadow:0 2px 5px #47290924;
     border:1px solid #845a32;border-radius:10px;padding:8px 11px;white-space:pre-line;pointer-events:none}
@@ -910,30 +929,6 @@ const SEG = {
   c:"M236,300 C200,296 160,292 122,282",
   d:"M122,282 C130,266 138,254 148,246 C166,232 184,222 194,214 C190,198 182,186 176,174 C158,140 136,112 116,86",
 };
-const FULLROUTE = SEG.a + " " + SEG.b.replace("M266,400","") + " " + SEG.c.replace("M236,300","") + " " + SEG.d.replace("M122,282","");
-
-function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const DECOR = (function(){       // кварталы-махалли, улицы, канал — один раз, детерминированно
-  const r = rng(42); let b = "";
-  for (let gy=0; gy<17; gy++) for (let gx=0; gx<11; gx++){
-    if (r() < 0.22) continue;
-    const x = gx*34 + r()*9 - 6, y = gy*34 + r()*9 - 6, w = 18 + r()*11, h = 15 + r()*11, a = (r()*14 - 7).toFixed(1);
-    if (x > 292 && x < 330) continue;                       // русло канала
-    b += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" transform="rotate(${a} ${(x+w/2).toFixed(1)} ${(y+h/2).toFixed(1)})"/>`;
-  }
-  return `
-    <g fill="#d3bf95" fill-opacity=".55" stroke="#4a3a28" stroke-opacity=".18" stroke-width=".8">${b}</g>
-    <g fill="none" stroke="#4a3a28" stroke-opacity=".28" stroke-linecap="round">
-      <path d="M-10,470 C80,452 180,446 370,430" stroke-width="3"/>
-      <path d="M70,600 C92,470 96,330 84,170 S70,40 92,-10" stroke-width="2.6"/>
-      <path d="M200,600 C216,520 214,420 210,330 S206,160 230,-10" stroke-width="2"/>
-      <path d="M-10,250 C100,262 220,262 370,236" stroke-width="2.2"/>
-      <path d="M-10,128 C120,140 230,118 370,104" stroke-width="1.8"/>
-    </g>
-    <path d="M334,600 C318,512 344,436 326,352 S300,196 318,108 S302,30 310,-10" fill="none" stroke="#1f6f8b" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
-    <path d="M334,600 C318,512 344,436 326,352 S300,196 318,108 S302,30 310,-10" fill="none" stroke="#9fd3e3" stroke-opacity=".5" stroke-width="1.6"/>`;
-})();
 
 function mapSVG(P, st){
   const v = VOICE[P.voice] || VOICE.normal;
@@ -1017,8 +1012,7 @@ function mapSVG(P, st){
   </defs>
   <rect width="360" height="560" fill="#e9dcc0"/>
   <rect width="360" height="560" filter="url(#paper)"/>
-  ${DECOR}
-  <path d="${FULLROUTE}" fill="none" stroke="#8a4e16" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".85"/>
+  <path d="${segs.join(" ")}" fill="none" stroke="#8a4e16" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".85"/>
   <g mask="url(#reveal)">
     <rect width="360" height="560" fill="#cbc4b7" opacity="${faded?'.97':'.95'}"/>
     <rect width="360" height="560" filter="url(#shade)" opacity=".55"/>
@@ -1031,6 +1025,51 @@ function mapSVG(P, st){
     <path d="M0,-12 L5,3 L0,0 L-5,3 Z" fill="#8a4e16"/><text y="12" text-anchor="middle" font-size="9" font-weight="700" fill="#4a3a28" font-family="Alegreya,Georgia,serif">${T("С")}</text></g>
   <text x="16" y="544" font-size="17" font-weight="700" fill="#4a3a28" opacity=".8" font-family="Alegreya,Georgia,serif">${T("Старый Чач")}</text>
 </svg>`;
+}
+
+let fogBusy = false, fogNote = "";
+function fogAction(P, st){
+  if (P._demo || P._empty || P.mode !== "live" || P.finale || st >= 6) return "";
+  if (P.live) return `<div class="fog-live" role="status">${ic("steps")}${T("Трансляция включена · след обновляется")}</div>`;
+  return `<button type="button" class="fog-action" id="fogRequest" ${fogBusy ? "disabled" : ""}>
+    ${ic("cloud")}<span><b>${T("Рассеять туман")}</b><small>${T("Запросить трансляцию геопозиции в чате")}</small></span>${ic("chevron")}
+  </button><div id="fogNote" class="fog-hint" role="status" aria-live="polite">${esc(fogNote)}</div>`;
+}
+function fogStatus(text, busy){
+  fogBusy = busy;
+  fogNote = text;
+  const btn = document.getElementById("fogRequest"), note = document.getElementById("fogNote");
+  if (btn) btn.disabled = busy;
+  if (note) note.textContent = text;
+}
+async function askForFog(){
+  if (fogBusy || !REAL || REAL.live || REAL.finale || REAL.mode !== "live" || !USE_REAL_MAP ||
+      (REAL.flags?.includes("hide_map") && stageOf(REAL)<5)) return;
+  const base = window.ChachaAPI?.apiBase(REAL);
+  const retry = T("Проверь чат. Если запроса нет, нажми «Рассеять туман» под кнопкой «Мой путь» в боте.");
+  if (!base || !tg?.initData) return fogStatus(retry,false);
+  haptic();
+  fogStatus(T("Отправляю запрос в чат…"),true);
+  let timer;
+  try{
+    const controller = new AbortController();
+    timer = setTimeout(()=>controller.abort(),10000);
+    const r = await fetch(base + "/api/fog/request", {
+      method:"POST", credentials:"omit", redirect:"error", cache:"no-store",
+      headers:{Authorization:"tma " + tg.initData}, signal:controller.signal
+    });
+    const reply = r.ok && await r.json();
+    if (!reply?.ok) return fogStatus(retry,false);
+    if (reply.status === "live") { fogStatus(T("Трансляция уже идёт."),false); refreshFromAPI(); return; }
+    if (reply.status === "deleting") return fogStatus(T("Сначала ответь в чате на вопрос об удалении следа."),false);
+    if (reply.status === "hidden") return fogStatus(T("Сейчас карта недоступна."),false);
+    if (!["sent","pending"].includes(reply.status)) return fogStatus(retry,false);
+    fogStatus(T("Запрос в чате. Вернись к боту и выбери, включать ли трансляцию."),false);
+    if (CUR_TAB==="map" && !document.hidden) {
+      try { tg.close(); } catch (_) { /* The visible message also works on older clients. */ }
+    }
+  }catch(_){ fogStatus(retry,false); }
+  finally{ clearTimeout(timer); }
 }
 
 function mapTab(P, st){
@@ -1057,7 +1096,7 @@ function mapTab(P, st){
     ? `<div class="parch-closed"><div><div class="ic">${ic("lantern")}</div><div class="t">${T("Ты идёшь по памяти. Карта вернётся у последней двери.")}</div>
         <div class="s">${T("Спроси у прохожего дорогу к Центру. Если нужно, открой карту в чате.")}</div></div></div>`
     : real
-      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns"><button data-map="art" aria-label="${T("Карта улиц")}">${ic("eye")}</button><button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
+      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns">${st<5 ? `<button type="button" data-map="walk" aria-label="${T("Открыть пеший маршрут")}">${ic("steps")}<span>${T("Идти")}</span></button>` : ""}<button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
       : `${mapSVG(P, st)}${note}`;
   const pct = byMemory ? null : real ? null : opened;
   const C = 2*Math.PI*18;
@@ -1066,6 +1105,7 @@ function mapTab(P, st){
   const pts = Math.min(4,[0,1,1,2,3,3,4][st]);
   return `
     <h1 class="ttl">${T("Мой путь")}</h1><div class="sub">${T("По старому Ташкенту")}</div>
+    ${real ? fogAction(P,st) : byMemory || P._empty || st>=6 ? "" : `<p class="fog-hint">${T("Схема прохождения без масштаба. Для пешего маршрута нажми «Идти».")}</p>`}
     <div class="mapwrap">${mapBlock}</div>
     <div class="stats sunk">
       <div class="c">${ring}<div><b class="pct tnum" id="openedPct">${byMemory ? "—" : real ? "…" : opened+"%"}</b><span class="pl">${T("старого Чача открыто")}</span></div></div>
@@ -1077,7 +1117,7 @@ function mapTab(P, st){
       ${st<6 && !byMemory ? `<button class="go" id="goBtn">${T("Идти")}</button>` : ""}</div>
     ${byMemory ? "" : `<p class="fine">${T("Туман рассеивается по мере прохождения. Геопозиция для этого не нужна.")}
       ${real && !P._demo ? T("«Ко мне» покажет тебя на карте один раз. Координаты останутся на устройстве.") : ""}
-      ${real && !P._demo && P.mode !== "card" ? (P.live ? T("След из чата обновляется, пока карта открыта.") : T("Чтобы туман рассеивался по твоим шагам, отправь /fog в чат и включи трансляцию геопозиции.")) : ""}</p>`}`;
+      ${real && !P._demo && st>1 ? T("Бордовый пунктир показывает пройденный участок.") : ""}</p>`}`;
 }
 function setOpened(pct){
   const b = document.getElementById('openedPct'); if (b) b.textContent = pct > 0 && pct < 1 ? "<1%" : Math.round(pct) + "%";
@@ -1097,7 +1137,8 @@ function mountRealMap(P, st){
   });
 }
 function goWalk(st){
-  const d = st === 4 ? {lat:41.33521,lng:69.24050} : window.RealMap && RealMap.destination(st);
+  const fallback = [[41.30672,69.23988],[41.32343,69.23601],[41.32343,69.23601],[41.32623,69.23686],[41.33521,69.24050]][st === 5 ? 4 : st];
+  const d = window.RealMap?.destination(st) || (fallback && {lat:fallback[0],lng:fallback[1]});
   if (!d){ toast(T("Маршрут пока недоступен. Вернись к подсказке Абу Бакра в чате.")); return; }
   const url = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=walking`;
   try{ if (tg && tg.openLink){ tg.openLink(url); return; } }catch(e){}
@@ -1493,6 +1534,10 @@ function bind(P){
   document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{ AW_VIEW=b.dataset.aw; haptic();
     document.getElementById('tab-awards').innerHTML = awardsTab(P, stageOf(P)); bind(P); });
   document.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>openFind(P, b.dataset.find));
+  const fogBtn = document.getElementById('fogRequest');
+  if (fogBtn) fogBtn.onclick = askForFog;
+  const walk = document.querySelector('[data-map=walk]');
+  if (walk) walk.onclick = () => goWalk(stageOf(P));
   const go = document.getElementById('goBtn');
   if (go) go.onclick = ()=> goWalk(stageOf(P));
   document.querySelectorAll('[data-harm]').forEach(b=>b.onclick=()=>{
