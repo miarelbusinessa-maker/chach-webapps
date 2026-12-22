@@ -54,6 +54,7 @@
   }
 
   let map = null, fog = null, el = null, markers = [], ready = null, meMarker = null, expiry = null, fitDone = false, lastKey = "";
+  let findMarkers=[],drawnFindSignature="";
 
   function createMap() {
     el = document.createElement("div");
@@ -65,7 +66,7 @@
       style.glyphs = BASE + "fonts/{fontstack}/{range}.pbf";   // не через URL(): он экранирует { }
       map = new maplibregl.Map({
         container: el, style, center: [69.2385, 41.3225], zoom: 15,
-        minZoom: 12, maxZoom: 19, maxBounds: [[69.15, 41.24], [69.36, 41.40]],
+        minZoom: 10, maxZoom: 19, maxBounds: [[69.15, 41.24], [69.36, 41.40]],
         attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false,
         cooperativeGestures: false,
       });
@@ -75,6 +76,7 @@
       fog = new FogLayer(map, { noiseUrl: abs("img/fog_noise.png") });
       const zc = () => el.classList.toggle("lowzoom", map.getZoom() < 15);   // мелкий зум — без подписей маркеров
       map.on("zoom", zc); zc();
+      map.on("moveend", ()=>drawFindMarkers());
       // масштабная линейка «в верстах», как на старой карте (1 верста = 1066,8 м)
       const sb = document.createElement("div"); sb.className = "scalebar"; el.appendChild(sb);
       const NICE = [[0.1, "0,1"], [0.25, "¼"], [0.5, "½"], [1, "1"], [2, "2"], [5, "5"]];
@@ -206,11 +208,56 @@
         mk(`${hex("secret", "?")}<div class="lb2 fog keep">${tr("секрет")}</div>`, [s.lng, s.lat]);
       }
     });
+    drawnFindSignature="";
+    drawFindMarkers();
     const f = R.extras && R.extras.fountain;
     if (f && st >= f.min_stage) mk(`<div class="ex"></div><div class="lb sec">${esc(tr(f.name))}</div>`, [f.lng, f.lat]);
     // A recent fix from the authenticated profile expires even if this tab stays open.
     if (P._demo) showPosition(demoPos(st));
     else syncPosition(P.last);
+  }
+  // Group overlapping question-mark pins when zoomed out. A group zooms in;
+  // individual items remain discoverable on the current path at street zoom.
+  function drawFindMarkers(){
+    if(!map || !global.MapFinds || !activeHost || activeHost.isConnected===false)return;
+    const items=global.MapFinds.items();
+    const center=map.getCenter(), zoom=map.getZoom();
+    const sig=[zoom.toFixed(2),center.lng.toFixed(4),center.lat.toFixed(4),
+      ...items.map(i=>i.id+":"+i.available+":"+i.collected)].join("|");
+    if(sig===drawnFindSignature)return;
+    drawnFindSignature=sig;
+    findMarkers.forEach(m=>m.remove());
+    const old=new Set(findMarkers);markers=markers.filter(m=>!old.has(m));findMarkers=[];
+    const groups=[];
+    for(const it of items){
+      const pt=map.project([it.lng,it.lat]);
+      let group=zoom<18.8?groups.find(g=>Math.hypot(g.x-pt.x,g.y-pt.y)<40):null;
+      if(group){
+        const n=group.items.length;
+        group.x=(group.x*n+pt.x)/(n+1);group.y=(group.y*n+pt.y)/(n+1);
+        group.items.push(it);
+      }else groups.push({x:pt.x,y:pt.y,items:[it]});
+    }
+    for(const g of groups){
+      if(g.items.length>1){
+        const allHidden=g.items.every(i=>i.hidden);
+        const c=map.unproject([g.x,g.y]);
+        const label=tr("Находки")+" · "+g.items.length;
+        const m=mk(`<button type="button" class="find-pin find-cluster${allHidden?" hidden-cache":""}" aria-label="${esc(label)}">?<small>${g.items.length}</small></button>`,[c.lng,c.lat],"find-wrap cluster-wrap",{offset:zoom<13?[28,-30]:[0,-13]});
+        findMarkers.push(m);
+        m.getElement().querySelector("button").onclick=e=>{
+          e.stopPropagation();followLive=false;
+          map.easeTo({center:[c.lng,c.lat],zoom:Math.min(19,zoom+2),duration:300});
+        };
+      }else{
+        const it=g.items[0],label=global.MapFinds.label(it);
+        const marker=mk(`<button type="button" class="find-pin${it.hidden?" hidden-cache":""}${it.collected?" collected":""}${!it.available&&!it.collected?" locked":""}" aria-label="${esc(label)}">${it.collected?`<img alt="" src="img/rpg/item/${esc(it.id)}.webp">`:global.MapFinds.buttonLabel(it)}</button>`,
+          [it.lng,it.lat],"find-wrap");
+        findMarkers.push(marker);
+        const button=marker.getElement().querySelector("button");
+        button.addEventListener("click",e=>{e.stopPropagation();global.MapFinds.open(it.id,button);});
+      }
+    }
   }
   function demoPos(st) {
     const R = ROUTE, p = R.points, k = R.secrets.kok_masjid, f = R.extras.fountain;
@@ -434,7 +481,10 @@
     if (all) all.onclick = () => {
       if (!cells) return;
       followLive = false;
-      fitAll(cells, st);
+      // Display the entire available offline tile area, not just explored cells.
+      map.fitBounds([[69.15,41.24],[69.36,41.40]],{
+        padding:{top:12,bottom:12,left:12,right:12},duration:500,maxZoom:12
+      });
     };
     geoUI();
   }
