@@ -6,7 +6,7 @@
 <title>Хранители Чача — Мой путь</title>
 <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
 <script src="js/i18n.js"></script>
-<script src="js/i18n.en.js"></script>
+<script src="js/i18n.en.js?mirror=20261222"></script>
 <!-- свои шрифты и токены: Дизайн-правила §2–3, без Google Fonts -->
 <link rel="preload" href="fonts/web/PTSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/web/Alegreya-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,7 +16,7 @@
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="vendor/pmtiles.js" defer></script>
 <script src="js/fog.js" defer></script>
-<script src="js/realmap.js?walk=20261221" defer></script>
+<script src="js/realmap.js?walk=20261222-mirror" defer></script>
 <script src="js/api.js" defer></script>
 <style>
   /* Тема «Пергамент» — ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §1–6. Цвета — только токены из css/tokens.css */
@@ -890,6 +890,12 @@ function stageOf(P){
   return [0,2,3,4,5][Math.max(0, Math.min(4, +P.route_done||0))];
 }
 
+// Stage 4 starts as soon as the personal task at Chorsu is complete,
+// before the mirror. The destination is not unlocked by stage alone.
+function t4RouteRevealed(P, st){
+  return st >= 5 || !!P.finale || (st >= 4 && ["по_памяти","в_телефоне","передать"].includes(P.mark));
+}
+
 /* ═════════ характеристики (считаются из того, что бот уже знает) ═════════ */
 function rankOf(pts){
   let r = 0; while (r < 3 && pts >= TH[r+1]) r++;
@@ -951,6 +957,7 @@ function mapSVG(P, st){
   const hx = (r) => { const h = r*Math.sqrt(3)/2; return [[0,-r],[h,-r/2],[h,r/2],[0,r],[-h,r/2],[-h,-r/2]].map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" "); };
   const LBL = `font-family="Alegreya,Georgia,serif" stroke="#f5e9d3" stroke-width="4" paint-order="stroke"`;
   ["t1","t2","t3","t4"].forEach((k,i)=>{
+    if (i === 3 && !t4RouteRevealed(P, st)) return;
     const p = PT[k];
     if (reached[i]){
       marks += `<g transform="translate(${p.x},${p.y})">
@@ -1076,7 +1083,8 @@ function mapTab(P, st){
   const v = VOICE[P.voice] || VOICE.normal;
   const opened = Math.round([0,6,12,21,33,52,52][st] * v.k);
   const fin = P.finale ? FINALES[P.finale] : null;
-  const NEXT = [
+  const hiddenT4 = st === 4 && !t4RouteRevealed(P, st);
+  const NEXT = hiddenT4 ? {ic:"arch", t:T("Последняя дверь"), s:T("Продолжить в чате")} : [
     {ic:"key",   im:"abulkasym", t:T("Абулкасым"), s:T("Начало пути · ворота медресе")},
     {ic:"stall", im:"kukeldash", t:T("Кукельдаш"), s:T("≈ 23 минуты пешком · по дороге прячется секрет")},
     {ic:"stall", im:"kukeldash", t:T("Кукельдаш"), s:T("≈ 15 минут пешком")},
@@ -1092,11 +1100,12 @@ function mapTab(P, st){
   const byMemory = (P.flags||[]).includes("hide_map") && st < 5;
   const {n: secN, max: secMax} = secretCount(P);
   const real = !byMemory && USE_REAL_MAP;
+  const routeAvailable = st < 6 && !byMemory && !hiddenT4;
   const mapBlock = byMemory
     ? `<div class="parch-closed"><div><div class="ic">${ic("lantern")}</div><div class="t">${T("Ты идёшь по памяти. Карта вернётся у последней двери.")}</div>
-        <div class="s">${T("Спроси у прохожего дорогу к Центру. Если нужно, открой карту в чате.")}</div></div></div>`
+        <div class="s">${hiddenT4 ? T("Продолжить в чате") : T("Спроси у прохожего дорогу к Центру. Если нужно, открой карту в чате.")}</div></div></div>`
     : real
-      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns">${st<5 ? `<button type="button" data-map="walk" aria-label="${T("Открыть пеший маршрут")}">${ic("steps")}<span>${T("Идти")}</span></button>` : ""}<button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
+      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns">${st<5 && routeAvailable ? `<button type="button" data-map="walk" aria-label="${T("Открыть пеший маршрут")}">${ic("steps")}<span>${T("Идти")}</span></button>` : ""}<button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
       : `${mapSVG(P, st)}${note}`;
   const pct = byMemory ? null : real ? null : opened;
   const C = 2*Math.PI*18;
@@ -1105,7 +1114,7 @@ function mapTab(P, st){
   const pts = Math.min(4,[0,1,1,2,3,3,4][st]);
   return `
     <h1 class="ttl">${T("Мой путь")}</h1><div class="sub">${T("По старому Ташкенту")}</div>
-    ${real ? fogAction(P,st) : byMemory || P._empty || st>=6 ? "" : `<p class="fog-hint">${T("Схема прохождения без масштаба. Для пешего маршрута нажми «Идти».")}</p>`}
+    ${real ? fogAction(P,st) : hiddenT4 || byMemory || P._empty || st>=6 ? "" : `<p class="fog-hint">${T("Схема прохождения без масштаба. Для пешего маршрута нажми «Идти».")}</p>`}
     <div class="mapwrap">${mapBlock}</div>
     <div class="stats sunk">
       <div class="c">${ring}<div><b class="pct tnum" id="openedPct">${byMemory ? "—" : real ? "…" : opened+"%"}</b><span class="pl">${T("старого Чача открыто")}</span></div></div>
@@ -1114,7 +1123,7 @@ function mapTab(P, st){
     </div>
     <div class="next sunk"><div class="thumb${NEXT.im?" pic":""}">${NEXT.im ? `<img src="img/ui/places/${NEXT.im}.jpg" alt="">` : ic(NEXT.ic)}</div>
       <div class="nt">${st<6 ? `<span class="k">${T("Далее:")}</span> ` : ""}<span class="pl">${esc(NEXT.t)}</span><div class="s">${esc(NEXT.s)}</div></div>
-      ${st<6 && !byMemory ? `<button class="go" id="goBtn">${T("Идти")}</button>` : ""}</div>
+      ${routeAvailable ? `<button class="go" id="goBtn">${T("Идти")}</button>` : ""}</div>
     ${byMemory ? "" : `<p class="fine">${T("Туман рассеивается по мере прохождения. Геопозиция для этого не нужна.")}
       ${real && !P._demo ? T("«Ко мне» покажет тебя на карте один раз. Координаты останутся на устройстве.") : ""}
       ${real && !P._demo && st>1 ? T("Бордовый пунктир показывает пройденный участок.") : ""}</p>`}`;
@@ -1136,9 +1145,12 @@ function mountRealMap(P, st){
     onFail: () => { USE_REAL_MAP = false; render(); },
   });
 }
-function goWalk(st){
+function goWalk(st, P=payload()){
+  if (st === 4 && !t4RouteRevealed(P, st)) {
+    toast(T("Продолжить в чате")); return;
+  }
   const fallback = [[41.30672,69.23988],[41.32343,69.23601],[41.32343,69.23601],[41.32623,69.23686],[41.33521,69.24050]][st === 5 ? 4 : st];
-  const d = window.RealMap?.destination(st) || (fallback && {lat:fallback[0],lng:fallback[1]});
+  const d = window.RealMap?.destination(st, P) || (fallback && {lat:fallback[0],lng:fallback[1]});
   if (!d){ toast(T("Маршрут пока недоступен. Вернись к подсказке Абу Бакра в чате.")); return; }
   const url = `https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}&travelmode=walking`;
   try{ if (tg && tg.openLink){ tg.openLink(url); return; } }catch(e){}
@@ -1160,7 +1172,7 @@ function questsTab(P, st){
     const isDone = i < done, isCur = !isDone && i === done && st<6;
     const hidden = (i===3 && st<5);
     const title = hidden ? T("Последняя дверь") : nm;
-    const sub = isCur || isDone ? `${THEMES[i]} · ${(TASKS[role]||TASKS.master)[i]}` : THEMES[i];
+    const sub = hidden ? "" : isCur || isDone ? `${THEMES[i]} · ${(TASKS[role]||TASKS.master)[i]}` : THEMES[i];
     const s = isDone ? status("ok",T("пройдено")) : isCur ? status("now",T("текущий")) : status("fog", hidden ? T("имя скрыто туманом") : T("впереди"));
     return rowHTML(isDone||isCur ? "" : "fog", ROUTE_IC[i], esc(title), esc(sub), s);
   });
@@ -1437,7 +1449,7 @@ function awardsTab(P, st){
       <div class="cf">${esc(fin.nm)} · ${esc(role.nm)}</div><div class="cl">${esc(fin.line)}</div>
       <div class="r"><span>${T("Ключи")}</span><span>${esc((P.keys||[]).map(k=>T(k)).join(" · ")||"—")}</span></div>
       <div class="r"><span>${T("Секреты")}</span><span>${T("{a} из {b}",{a:secretCount(P).n,b:secretCount(P).max})}</span></div>
-      <div class="r"><span>${T("У зеркала")}</span><span>${P.mark==="по_памяти"?T("пошёл по памяти"):P.mark?T("оставил всё в телефоне"):"—"}</span></div>
+      <div class="r"><span>${T("У зеркала")}</span><span>${P.mark==="по_памяти"?T("пошёл по памяти"):P.mark==="передать"?T("сохранил, чтобы передать"):P.mark?T("оставил всё в телефоне"):"—"}</span></div>
       ${choleraLine(P)}
       <div class="r"><span>${T("Награды")}</span><span>${T("{a} из {b}",{a:got,b:list.length})}</span></div>
       <div class="r"><span>${T("Находки")}</span><span>${T("{a} из {b}",{a:findsCount(P).n,b:findsCount(P).max})}</span></div>
@@ -1543,9 +1555,9 @@ function bind(P){
   const fogBtn = document.getElementById('fogRequest');
   if (fogBtn) fogBtn.onclick = askForFog;
   const walk = document.querySelector('[data-map=walk]');
-  if (walk) walk.onclick = () => goWalk(stageOf(P));
+  if (walk) walk.onclick = () => goWalk(stageOf(payload()), payload());
   const go = document.getElementById('goBtn');
-  if (go) go.onclick = ()=> goWalk(stageOf(P));
+  if (go) go.onclick = ()=> goWalk(stageOf(payload()), payload());
   document.querySelectorAll('[data-harm]').forEach(b=>b.onclick=()=>{
     const data = JSON.stringify({app:"profile", take:"harmony_"+b.dataset.harm});
     try{ if (tg && tg.sendData && tg.initData){ tg.sendData(data); return; } }catch(e){}

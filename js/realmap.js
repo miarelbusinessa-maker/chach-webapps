@@ -11,7 +11,9 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 
   // подписи подложки, которые выдают места раньше времени (Т4 до stage 5; ненайденные секреты)
-  const HIDE_T4 = ["Хазрат", "Hazrat", "Hazrati", "Имам", "Imom", "Imam", "Хастимам", "Xastimom", "Khastimam"];
+  const HIDE_T4 = ["Хазрат", "Hazrat", "Hazrati", "Имам", "Imom", "Imam", "Хастимам", "Xastimom", "Khastimam",
+    "Центр исламской цивилизации", "Islamic Civilization", "Islamic Civilisation", "Islamic civilization", "Islamic civilisation",
+    "Islom sivilizatsiya", "Islom tsivilizatsiya", "Каффаль", "Kaffal", "Qaffol"];
   const HIDE_SECRET = {
     kok_masjid: ["Масджид", "Масжид", "masjid", "Masjid", "mosque"],
     saucer: ["Цирк", "Sirk", "Circus"],
@@ -174,17 +176,22 @@
     }, ttl);
   }
 
-  function nextTarget(st) {
+  // The personal task at Chorsu closes before the mirror choice.
+  // Stage 4 alone must not reveal the next destination.
+  function t4RouteRevealed(P, st) {
+    return st >= 5 || !!P?.finale || (st >= 4 && ["по_памяти","в_телефоне","передать"].includes(P?.mark));
+  }
+  function nextTarget(st, P) {
     const order = ["t1", "t2", "t3", "t4"];
     const reached = order.map((id) => st >= POINT_STAGE[id]);
     const i = reached.indexOf(false);
-    return i < 0 ? null : order[i];
+    return i < 0 || (order[i] === "t4" && !t4RouteRevealed(P, st)) ? null : order[i];
   }
 
   function drawMarkers(P, st, names) {
     clearMarkers();
     const R = ROUTE, sec = P.secrets || [];
-    const nxt = nextTarget(st);
+    const nxt = nextTarget(st, P);
     // Keep the footprint under the pin visible.
     const lastDone = ["t4", "t3", "t2", "t1"].find((id) => st >= POINT_STAGE[id]);
     ["t1", "t2", "t3", "t4"].forEach((id, i) => {
@@ -220,7 +227,7 @@
   /* подписи подложки: прятать Т4 до stage 5 и ненайденные секреты */
   function applyLabelFilter(P, st) {
     const hide = [];
-    if (st < 4) hide.push(...HIDE_T4);
+    if (!t4RouteRevealed(P, st)) hide.push(...HIDE_T4);
     Object.keys(HIDE_SECRET).forEach((id) => { if (!(P.secrets || []).includes(id)) hide.push(...HIDE_SECRET[id]); });
     const nm = ["coalesce", ["get", "name:ru"], ["get", "name"], ""];
     const nm2 = ["coalesce", ["get", "name"], ""];
@@ -240,12 +247,12 @@
     return 100 * n / Math.max(1, OLD_CELLS.size);
   }
 
-  function fitAll(cells, st) {
+  function fitAll(cells, st, P) {
     const b = new maplibregl.LngLatBounds();
     let any = false;
     if (fix) { b.extend(fix.pos); any = true; }
     cells.forEach((k) => { const p = FogCells.cellCenter(k); if (inMap(...p)) { b.extend(p); any = true; } });
-    const nxt = nextTarget(st);
+    const nxt = nextTarget(st, P);
     if (nxt) { const p = ROUTE.points[nxt]; b.extend([p.lng, p.lat]); any = true; }
     if (any) map.fitBounds(b, { padding: { top: 70, bottom: 64, left: 56, right: 70 }, maxZoom: 16.5, duration: 600 });
   }
@@ -257,7 +264,7 @@
   function mount(host, P, st, opts) {
     if (!map && !ready) createMap();
     host.appendChild(el);
-    bindButtons(host, null, st, P._demo);
+    bindButtons(host, null, st, P._demo, P);
     const names = (opts && opts.names) || ["Т1", "Т2", "Т3", "Т4"];
     Promise.all([ready, loadData()]).then(() => {
       if (host !== activeHost || host.isConnected === false) return;
@@ -268,17 +275,17 @@
       drawRoute(st);
       drawMarkers(P, st, names);
       if (opts && opts.onStats) opts.onStats(stats(cells), cells);
-      const previousKey = lastKey, k = st + "|" + P.role;
+      const previousKey = lastKey, k = st + "|" + P.role + "|" + t4RouteRevealed(P, st);
       if (!fitDone || k !== lastKey) {             // начальный вид: текущая/следующая точка, зум 16
-        const tgt = ROUTE.points[nextTarget(st) || "t4"];
-        const cur = st >= 1 ? ROUTE.points[["t1", "t1", "t1", "t2", "t3", "t4", "t4"][st]] : tgt;
+        const cur = ROUTE.points[["t1", "t1", "t1", "t2", "t3", "t4", "t4"][st]];
+        const tgt = ROUTE.points[nextTarget(st, P)] || cur;
         const c = st === 0 ? tgt : cur;
         if (c === tgt) map.jumpTo({ center: [tgt.lng, tgt.lat], zoom: 16 });
         else map.fitBounds([[Math.min(c.lng, tgt.lng), Math.min(c.lat, tgt.lat)], [Math.max(c.lng, tgt.lng), Math.max(c.lat, tgt.lat)]],
           { padding: { top: 64, bottom: 64, left: 60, right: 70 }, maxZoom: 16.5, duration: 0 });   // обе метки с подписями целиком
         fitDone = true; lastKey = k;
       }
-      bindButtons(host, cells, st, P._demo);
+      bindButtons(host, cells, st, P._demo, P);
 
       if (fix && !P._demo && k !== previousKey) focusNext = true;
       focusFix();
@@ -291,13 +298,13 @@
   // One WebView, one position. A profile refresh replaces the DOM, not this request.
   // A tap never writes coordinates to the profile, the fog, storage or the network.
   const LIFE = 600000;
-  let activeHost = null, activeStage = 0, job = null, fix = null;
+  let activeHost = null, activeStage = 0, activeProfile = null, job = null, fix = null;
   let notice = "", settings = null, focusNext = false, followLive = true;
   function control(selector) {
     return activeHost && activeHost.isConnected !== false ? activeHost.querySelector(selector) : null;
   }
   function where(pos) {
-    const target = destination(activeStage);
+    const target = destination(activeStage, activeProfile);
     if (!target) return "";
     const d = FogCells.distM(pos[0], pos[1], target.lng, target.lat);
     const length = d >= 1000 ? (d / 1000).toFixed(1) + tr(" км") : Math.round(d) + tr(" м");
@@ -415,8 +422,8 @@
     } catch (_) { fail(unavailable); }
   }
 
-  function bindButtons(host, cells, st, demo) {
-    activeHost = host; activeStage = st;
+  function bindButtons(host, cells, st, demo, P) {
+    activeHost = host; activeStage = st; activeProfile = P;
     const me = control("[data-map=me]"), all = control("[data-map=all]");
     if (me) me.onclick = () => {
       if (demo) { if (map && ROUTE) map.flyTo({center:demoPos(st), zoom:17}); return; }
@@ -434,13 +441,13 @@
     if (all) all.onclick = () => {
       if (!cells) return;
       followLive = false;
-      fitAll(cells, st);
+      fitAll(cells, st, P);
     };
     geoUI();
   }
-  function destination(st) {
+  function destination(st, P) {
     if (!ROUTE) return null;
-    const id = nextTarget(st);
+    const id = nextTarget(st, P);
     return id ? ROUTE.points[id] : null;
   }
 

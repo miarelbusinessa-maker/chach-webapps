@@ -497,6 +497,7 @@ ChachaI18n.add("en", {
  "В холерный год ты решил: похоронить ночью, тайком.": "In the cholera year you chose: to bury at night, in secret.",
  "В холерный год ты решил: идти к начальству со всеми.": "In the cholera year you chose: to go to the authorities with everyone.",
  "оставил всё в телефоне": "kept it all in the phone",
+ "сохранил, чтобы передать": "saved it to pass on",
  "В пути": "On the road",
  "Поделиться карточкой": "Share the card",
  "Карта пути откроется в финале — у последней двери.": "The path card will open at the finale — at the last door.",
