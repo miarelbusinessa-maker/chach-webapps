@@ -15,9 +15,10 @@
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="vendor/pmtiles.js" defer></script>
-<script src="js/fog.js" defer></script>
-<script src="js/realmap.js?walk=20261221" defer></script>
+<script src="js/fog.js?explore=20261222" defer></script>
+<script src="js/realmap.js?explore=20261222" defer></script>
 <script src="js/api.js" defer></script>
+<script src="js/map-finds.js?explore=20261222" defer></script>
 <style>
   /* Тема «Пергамент» — ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §1–6. Цвета — только токены из css/tokens.css */
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -712,6 +713,153 @@
   .pcard .aryk{display:block;margin:8px auto;width:85%;color:#2489aa}
   .pcard .verse{margin:14px auto;text-align:center;text-wrap:balance;font:italic 17px/1.3 var(--serif)}
   .pcard .verse small{display:block;font:13px/1.5 var(--sans,sans-serif);color:var(--ink-2)}
+
+  /* Player dashboard — show the next action before the map. Reuse the
+     approved atlas palette and existing role/reward artwork. */
+  #torn .bn{stroke-width:24;stroke-opacity:.46;}
+  #torn .tr{stroke-width:20;}
+  .wrap{padding:14px 20px calc(100px + env(safe-area-inset-bottom));}
+  .top{margin:0 0 14px;}
+  .hdline{
+    display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:10px;
+    align-items:center; min-height:70px; margin:0; padding:9px 11px;
+    outline:0; border:1px solid var(--rule-2); background:var(--paper-hi);
+    box-shadow:inset 0 0 0 2px var(--paper), 0 2px 6px rgba(46,33,22,.12);
+  }
+  .hdline .hero-emblem{
+    width:48px;height:48px;object-fit:contain;display:block;
+    filter:drop-shadow(0 2px 2px rgba(46,33,22,.2));
+  }
+  .hdline .hero-info{min-width:0;display:grid;gap:2px;}
+  .hdline .hnm{font-size:18px;line-height:21px;min-width:0;display:block;}
+  .hdline .hero-role{color:var(--pom-ink);font:700 13px/16px var(--sans);}
+  .hdline .hst{font:700 12px/15px var(--sans); white-space:normal;display:block;overflow:visible;}
+  .hdline .hero-charge{
+    min-width:43px;display:grid;place-items:center;gap:2px;padding:5px;
+    border:1px solid var(--rule);border-radius:8px;background:var(--paper);
+    color:var(--ink-2);font:700 13px/16px var(--sans);
+  }
+  .hero-charge .ico{width:20px;height:20px;}
+  #tab-map .ttl{font-size:34px;line-height:39px;margin:0;color:var(--ink);}
+  #tab-map .ttl::after{display:none;}
+  #tab-map .sub{font:400 13px/17px var(--sans);margin:2px 0 10px;color:var(--ink-2);}
+  .journey-next{
+    display:grid;grid-template-columns:72px minmax(0,1fr);gap:11px;align-items:center;
+    padding:12px;border:1px solid var(--rule-2);border-radius:12px;
+    background:linear-gradient(125deg,var(--paper-hi),var(--paper));color:var(--ink);
+    box-shadow:inset 0 0 0 2px var(--paper-hi),0 3px 8px rgba(46,33,22,.13);
+  }
+  .journey-next .journey-img{
+    width:72px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--rule);
+    display:grid;place-items:center;background:var(--paper-lo);color:var(--ink);
+    overflow:hidden;
+  }
+  .journey-next .journey-img img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.18);}
+  .journey-next .journey-img .ico{width:32px;height:32px;}
+  .journey-next .jn-k{display:block;font:700 11px/14px var(--sans);letter-spacing:.05em;color:var(--ink-2);text-transform:uppercase;}
+  .journey-next .jn-title{display:block;font:800 25px/27px var(--serif);color:var(--pom-ink);overflow-wrap:anywhere;}
+  .journey-next .jn-detail{margin:3px 0 0;font:400 13px/17px var(--sans);color:var(--ink-2);}
+  .journey-next .journey-go{
+    grid-column:1/-1; min-height:46px; border:1px solid var(--pom-ink);border-radius:9px;
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    background:var(--pom-700);color:var(--cream);font:700 16px/20px var(--sans);
+    box-shadow:inset 0 0 0 2px rgba(243,228,198,.24);cursor:pointer;
+  }
+  .journey-go .ico{width:20px;height:20px;}
+  .journey-overview{
+    display:grid;grid-template-columns:1.18fr 1fr 1fr;gap:7px;margin:10px 0 13px;
+  }
+  .journey-overview button{
+    min-width:0;min-height:67px;padding:8px 5px 7px;display:grid;align-content:center;
+    gap:3px;justify-items:center;text-align:center;border:1px solid var(--rule-2);border-radius:9px;
+    background:var(--paper-hi);color:var(--ink);cursor:pointer;
+    box-shadow:inset 0 0 0 2px var(--paper), 0 1px 3px rgba(46,33,22,.1);
+  }
+  .journey-overview .j-metric{font:800 21px/24px var(--serif);display:flex;align-items:center;gap:4px;}
+  .journey-overview .j-metric .ico{width:18px;height:18px;color:var(--ink-2);}
+  .journey-overview .j-label{font:700 12px/15px var(--sans);overflow-wrap:anywhere;}
+  .journey-overview .j-steps{display:flex;gap:3px;width:54px;height:4px;}
+  .journey-overview .j-steps i{flex:1;background:var(--paper-lo);border-radius:3px;}
+  .journey-overview .j-steps i.done{background:var(--olive-700);}
+  #tab-map .mapwrap{
+    margin:0; border:1px solid var(--rule-2);overflow:hidden;
+    -webkit-mask-image:none;mask-image:none;background:var(--paper-hi);
+  }
+  #tab-map .realhost{height:min(45vh,400px);min-height:280px;}
+  #tab-map .mapwrap > svg:not(.rose){max-height:460px;}
+  #tab-map .mapbtns{right:10px;}
+  #tab-map .mapwrap svg.rose{right:12px;bottom:16px;width:56px;height:56px;}
+  #tab-map .stats{padding:10px 5px;margin-top:10px;gap:0;}
+  #tab-map .stats .pct,#tab-map .stats .v{font:700 21px/24px var(--serif);}
+  #tab-map .stats .l,#tab-map .stats .pl{font:700 12px/15px var(--sans);}
+  #tab-map .stats .ico{width:23px;height:23px;}
+  #tab-map .ring{width:32px;height:32px;}
+  nav.tabs{z-index:9;padding:0 12px calc(8px + env(safe-area-inset-bottom));}
+  nav.tabs .in{background:var(--paper-hi)!important;}
+  nav.tabs button{min-width:0;height:60px;font:700 12px/15px var(--sans);gap:3px;padding:4px;}
+  nav.tabs button .ico{width:24px;height:24px;}
+  nav.tabs button.on{color:var(--pom-ink);background:rgba(139,48,34,.11)!important;}
+  nav.tabs button.on::after{display:block;bottom:2px;width:24px;height:2px;background:var(--pom-700);}
+  #seal{display:none;} /* keep wax seals for earned rewards; free the navigation bar */
+  #hero-keys{scroll-margin-top:12px;}
+  .journey-go:focus-visible,.journey-overview button:focus-visible,nav.tabs button:focus-visible{
+    outline:2px solid var(--pom-ink);outline-offset:2px;
+  }
+  @media(max-width:350px){
+     .wrap{padding-left:16px;padding-right:16px;}
+    .hdline{grid-template-columns:42px minmax(0,1fr) auto;gap:7px;padding:8px;}
+    .hdline .hero-emblem{width:42px;height:42px;}
+    .journey-next{grid-template-columns:60px minmax(0,1fr);gap:8px;padding:10px;}
+    .journey-next .journey-img{width:60px;height:58px;}
+    .journey-next .jn-title{font-size:22px;}
+    .journey-overview{gap:5px;}
+  }
+  @media(prefers-reduced-motion:reduce){ .tab.on{animation:none!important;} }
+
+
+  .find-wrap{pointer-events:auto;z-index:2!important}
+  .find-wrap.cluster-wrap{z-index:4!important}
+  .mapbtns button[data-map=all]{height:auto;min-height:50px;padding:4px 0;font-size:12px;line-height:14px}
+  .find-pin{width:40px;height:40px;display:grid;place-items:center;
+    border:2px solid var(--ochre);border-radius:50%;font:800 22px/1 var(--serif);
+    background:var(--cream);color:var(--ink);cursor:pointer;box-shadow:0 2px 5px #36200d66;
+  }
+  .find-pin.find-cluster{display:flex;align-items:center;justify-content:center;gap:1px}
+  .find-cluster small{font:700 11px/1 var(--sans)}
+  .find-pin.hidden-cache{background:#15575a;color:#fff2cb;border-color:#cf9d42}
+  .find-pin.locked{opacity:.78;border-style:dashed}
+  .find-pin.collected{background:var(--paper-hi);border-color:var(--olive-700)}
+  .find-pin img{width:29px;height:29px;object-fit:contain}
+  .realmap.lowzoom .find-pin{width:23px;height:23px;font-size:15px;border-width:1px}
+  .realmap.lowzoom .find-pin img{width:19px;height:19px}
+  .map-find-overlay{position:fixed;inset:0;z-index:210;display:flex;align-items:flex-end;
+    justify-content:center;background:#21181088;padding:10px 10px calc(8px + env(safe-area-inset-bottom));}
+  .map-find-card{width:100%;max-width:500px;max-height:85vh;overflow:auto;padding:20px 16px;
+    border:1px solid var(--ink);border-radius:15px;background:var(--paper-hi);color:var(--ink);
+    box-shadow:inset 0 0 0 3px var(--paper),0 7px 28px #21181055;position:relative;}
+  .map-find-heading{display:flex;gap:12px;align-items:center;line-height:1.1}
+  .map-find-heading h2{font:800 26px/29px var(--serif);margin:0}
+  .map-find-medal{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;
+    font:800 27px/1 var(--serif);color:var(--ink);border:2px solid var(--ochre);background:var(--cream)}
+  .map-find-medal.hidden-cache{background:#15575a;color:#fff2cb}
+  .map-find-kind{margin-top:12px;font:700 12px/16px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--pom-700)}
+  .map-find-prompt,.map-find-card p{font:400 16px/21px var(--sans);margin:12px 0}
+  .map-find-options{display:grid;gap:8px;margin:14px 0}
+  .map-find-option,.map-find-close{min-height:46px;padding:8px 12px;border-radius:9px;border:1px solid var(--rule-2);
+    font:700 16px/20px var(--sans);background:var(--cream);color:var(--ink);cursor:pointer;}
+  .map-find-option:disabled{opacity:.6}
+  .map-find-close{width:100%;background:var(--paper-lo)}
+  .map-find-message{color:var(--pom-ink);font-weight:700!important}
+  .map-find-photo{display:grid;gap:6px;margin:10px 0;padding:10px;border:1px dashed var(--rule-2);border-radius:9px}
+  .map-find-photo input{font:inherit;max-width:100%;color:var(--ink)}
+  .map-find-local-preview{display:block;max-height:130px;max-width:100%;object-fit:contain;border-radius:6px;}
+  .map-find-local-preview[hidden]{display:none;}
+  .map-find-local-note{font:400 12px/16px var(--sans);color:var(--ink-2)}
+  .map-find-reward{display:block;width:120px;height:120px;object-fit:contain;margin:14px auto;}
+  .map-find-list{display:grid;gap:8px;margin-top:14px;}
+  .map-find-list h2{font:800 23px/27px var(--serif);margin:0}
+  .map-find-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center}
+
 </style>
 </head>
 <body class="t-map">
@@ -847,6 +995,7 @@ function emptyPayload(){
     keys:[], abilities:[], secrets:[], inventory:[], flags:[], finales_seen:[], live:false, elapsed:0, _empty:true};
 }
 
+let demoMapFinds={};
 const demo = {
   role: ROLES[Q.get('role')] ? Q.get('role') : "merchant",
   stage: Math.max(0, Math.min(6, parseInt(Q.get('stage') || "3", 10) || 0)),
@@ -878,7 +1027,8 @@ function demoPayload(role, st, voice){
     hints: voice==="faded"?4:voice==="normal"?1:0, giveups: voice==="faded"?1:0,
     keys, abilities: abil, secrets, flags,
     inventory: (role==="merchant" && st>=1 && st<4) ? ["товар мастера"] : [],
-    finds: demoFinds(st),
+    map_finds: Q.get("finds")==="1",
+    finds: Q.get("finds")==="1"?demoMapFinds:demoFinds(st),
     finales_seen: seen, elapsed: st*1700, _demo:true, _stage:st};
 }
 
@@ -1012,13 +1162,14 @@ function mapSVG(P, st){
   </defs>
   <rect width="360" height="560" fill="#e9dcc0"/>
   <rect width="360" height="560" filter="url(#paper)"/>
+  <path d="${Object.values(SEG).join(" ")}" fill="none" stroke="#8d714f" stroke-width="2" opacity=".36"/>
   <path d="${segs.join(" ")}" fill="none" stroke="#8a4e16" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".85"/>
   <g mask="url(#reveal)">
-    <rect width="360" height="560" fill="#cbc4b7" opacity="${faded?'.97':'.95'}"/>
-    <rect width="360" height="560" filter="url(#shade)" opacity=".55"/>
-    <rect width="360" height="560" filter="url(#clouds)" opacity=".95"/>
+    <rect width="360" height="560" fill="#cbc4b7" opacity="${faded?'.38':'.26'}"/>
+    <rect width="360" height="560" filter="url(#shade)" opacity=".14"/>
+    <rect width="360" height="560" filter="url(#clouds)" opacity=".27"/>
   </g>
-  ${faded ? '<rect width="360" height="560" fill="#cfc8bb" opacity=".33"/>' : ''}
+  ${faded ? '<rect width="360" height="560" fill="#cfc8bb" opacity=".08"/>' : ''}
   <rect width="360" height="560" fill="url(#vig)"/>
   ${marks}
   <g transform="translate(328,36)" opacity=".85"><circle r="17" fill="#efe3c8" fill-opacity=".75" stroke="#4a3a28" stroke-opacity=".6"/>
@@ -1096,25 +1247,36 @@ function mapTab(P, st){
     ? `<div class="parch-closed"><div><div class="ic">${ic("lantern")}</div><div class="t">${T("Ты идёшь по памяти. Карта вернётся у последней двери.")}</div>
         <div class="s">${T("Спроси у прохожего дорогу к Центру. Если нужно, открой карту в чате.")}</div></div></div>`
     : real
-      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns">${st<5 ? `<button type="button" data-map="walk" aria-label="${T("Открыть пеший маршрут")}">${ic("steps")}<span>${T("Идти")}</span></button>` : ""}<button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь путь")}">${ic("tab-map")}</button></div>${note}</div>`
+      ? `<div class="realhost" id="realHost">${ROSE}<div class="geo-note" hidden><span data-geo-text role="status" aria-live="polite"></span><button type="button" data-geo-settings hidden>${T("Настройки доступа")}</button></div><div class="mapbtns">${st<5 ? `<button type="button" data-map="walk" aria-label="${T("Открыть пеший маршрут")}">${ic("steps")}<span>${T("Идти")}</span></button>` : ""}<button data-map="me" aria-label="${T("Ко мне")}">${ic("compass")}<span>${T("Ко мне")}</span></button><button data-map="all" aria-label="${T("Весь город")}">${ic("tab-map")}<span>${T("Город")}</span></button></div>${note}</div>`
       : `${mapSVG(P, st)}${note}`;
   const pct = byMemory ? null : real ? null : opened;
   const C = 2*Math.PI*18;
   const ring = `<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="tr" cx="20" cy="20" r="18"/>
       <circle class="ar" id="openedRing" cx="20" cy="20" r="18" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-(pct||0)/100)).toFixed(1)}"/></svg>`;
   const pts = Math.min(4,[0,1,1,2,3,3,4][st]);
+  const keyN = Array.isArray(P.keys) ? P.keys.length : 0;
+  const {n: foundN} = findsCount(P);
+  const progress = Array.from({length:4},(_,i)=>`<i class="${i<pts?"done":""}"></i>`).join("");
   return `
     <h1 class="ttl">${T("Мой путь")}</h1><div class="sub">${T("По старому Ташкенту")}</div>
-    ${real ? fogAction(P,st) : byMemory || P._empty || st>=6 ? "" : `<p class="fog-hint">${T("Схема прохождения без масштаба. Для пешего маршрута нажми «Идти».")}</p>`}
+    <div class="journey-next">
+      <div class="journey-img">${NEXT.im ? `<img src="img/ui/places/${NEXT.im}.jpg" alt="">` : ic(NEXT.ic)}</div>
+      <div><span class="jn-k">${st<6 ? T("Далее:") : T("Финал")}</span>
+        <span class="jn-title">${esc(NEXT.t)}</span><p class="jn-detail">${esc(NEXT.s)}</p></div>
+      ${st<6 && !byMemory ? `<button type="button" class="journey-go" id="goBtn">${ic("steps")}${T("Идти")}</button>` : ""}
+    </div>
+    <div class="journey-overview">
+      <button type="button" data-overview="quests"><span class="j-metric tnum">${pts}/4</span><span class="j-label">${T("Точки")}</span><span class="j-steps" aria-hidden="true">${progress}</span></button>
+      <button type="button" data-overview="hero"><span class="j-metric tnum">${ic("key")}${keyN}</span><span class="j-label">${T("Ключи")}</span></button>
+      <button type="button" data-overview="finds"><span class="j-metric tnum">${ic("tab-chest")}${foundN}</span><span class="j-label">${T("Находки")}</span></button>
+    </div>
+    ${real ? fogAction(P,st) : ""}
     <div class="mapwrap">${mapBlock}</div>
+    ${!real && !byMemory && window.MapFinds?.enabled(P,st) && MapFinds.items().length ? `<section class="map-find-list"><h2>${T("Находки")}</h2><div class="map-find-grid">${MapFinds.items().map(it=>`<button type="button" class="find-pin${it.hidden?" hidden-cache":""}${it.collected?" collected":""}${!it.available&&!it.collected?" locked":""}" data-find-task="${esc(it.id)}" aria-label="${esc(MapFinds.label(it))}">${MapFinds.buttonLabel(it)}</button>`).join("")}</div></section>`:""}
     <div class="stats sunk">
       <div class="c">${ring}<div><b class="pct tnum" id="openedPct">${byMemory ? "—" : real ? "…" : opened+"%"}</b><span class="pl">${T("старого Чача открыто")}</span></div></div>
       <div class="c">${ic("lock")}<div><span class="l">${T("Секреты")}</span><span class="v tnum">${T("{a} из {b}",{a:secN,b:secMax})}</span></div></div>
-      <div class="c">${ic("steps")}<div><span class="l">${T("Точки")}</span><span class="v tnum">${T("{a} из {b}",{a:pts,b:4})}</span></div></div>
     </div>
-    <div class="next sunk"><div class="thumb${NEXT.im?" pic":""}">${NEXT.im ? `<img src="img/ui/places/${NEXT.im}.jpg" alt="">` : ic(NEXT.ic)}</div>
-      <div class="nt">${st<6 ? `<span class="k">${T("Далее:")}</span> ` : ""}<span class="pl">${esc(NEXT.t)}</span><div class="s">${esc(NEXT.s)}</div></div>
-      ${st<6 && !byMemory ? `<button class="go" id="goBtn">${T("Идти")}</button>` : ""}</div>
     ${byMemory ? "" : `<p class="fine">${T("Туман рассеивается по мере прохождения. Геопозиция для этого не нужна.")}
       ${real && !P._demo ? T("«Ко мне» покажет тебя на карте один раз. Координаты останутся на устройстве.") : ""}
       ${real && !P._demo && st>1 ? T("Бордовый пунктир показывает пройденный участок.") : ""}</p>`}`;
@@ -1269,7 +1431,7 @@ function heroTab(P, st){
     <p class="sub-c">${mainRank ? esc(STATS[main].nm+" — "+mainRank)+" · " : ""}${T("заряды внимания:")} <b class="tnum">${+P.charges||0}</b></p>
     ${traits}
     <div class="divider"><i></i>${T("Дар Хранителя")}<i></i></div>${gifts}
-    <div class="divider"><i></i>${T("Ключи")}<i></i></div>${keys}
+    <div class="divider" id="hero-keys"><i></i>${T("Ключи")}<i></i></div>${keys}
     <p class="fine">${T("«Память» здесь не цифра: её слышно в голосе Абу Бакра и видно по туману на карте.")}</p>`;
 }
 
@@ -1361,15 +1523,21 @@ function demoFinds(st){
   return order.slice(0, [0,3,7,11,16,22,28][st]);
 }
 /* п.29: находки добавляются к итогу финала — сколько разных предметов открыто из всех */
+function visibleFindSets(P){
+  if (!P.map_finds || P.role === "wanderer") return FIND_SETS;
+  const F = findsOf(P);
+  return FIND_SETS.flatMap(s=> s.id!=="karavan" ? [s] :
+    (s.items.some(i=>F[i[0]]>0)?[{...s,items:s.items.filter(i=>F[i[0]]>0),originalCount:s.items.length}]:[]));
+}
 function findsCount(P){
-  const F = findsOf(P), all = FIND_SETS.flatMap(s=>s.items);
+  const F = findsOf(P), all = visibleFindSets(P).flatMap(s=>s.items);
   return {n: all.filter(i=>F[i[0]]>0).length, max: all.length};
 }
 let AW_VIEW = "badges";
 function findsHTML(P){
-  const F = findsOf(P), all = FIND_SETS.flatMap(s=>s.items), got = all.filter(i=>F[i[0]]>0).length;
-  const sets = FIND_SETS.map(s=>{
-    const n = s.items.filter(i=>F[i[0]]>0).length, full = n === s.items.length;
+  const F = findsOf(P), setsVisible=visibleFindSets(P), all = setsVisible.flatMap(s=>s.items), got = all.filter(i=>F[i[0]]>0).length;
+  const sets = setsVisible.map(s=>{
+    const n = s.items.filter(i=>F[i[0]]>0).length, full = n === (s.originalCount||s.items.length);
     const cards = s.items.map(([id,nm,line,r])=>{
       const c = F[id]||0;
       if (!c) return `<div class="fd ${RAR_CLS[r]} fog"><div class="fr"><span class="q">?</span></div><div class="fn">${T("ещё в тумане")}</div></div>`;
@@ -1377,7 +1545,7 @@ function findsHTML(P){
       return `<button class="fd ${RAR_CLS[r]}" data-find="${id}"><div class="fr"><img src="${itemSrc(id)}" alt="" loading="lazy" decoding="async"><div class="ss">${[0,1,2,3,4].map(i=>star8(i<k)).join("")}</div></div>
         <div class="fn">${esc(T(nm))}</div><div class="frr">${T(RARITY[r])}</div></button>`;
     }).join("");
-    return `<section class="grp fset${full?" full":""}"><h3 class="lg">${esc(T(s.nm))}</h3><span class="fcnt tnum">${T("{a} из {b}",{a:n,b:s.items.length})}</span>
+    return `<section class="grp fset${full?" full":""}"><h3 class="lg">${esc(T(P.map_finds && P.role==="wanderer" && s.id==="karavan"?"Тайники Странника":s.nm))}</h3><span class="fcnt tnum">${T("{a} из {b}",{a:n,b:s.items.length})}</span>
       <div class="fgrid">${cards}</div>
       <div class="frw"><img src="img/ui/seal.png" alt="">${full ? esc(T(s.rw)) : T("Собери набор — {r}",{r:T(s.rw).replace(/^./,c=>c.toLowerCase())})}</div></section>`;
   }).join("");
@@ -1461,18 +1629,16 @@ function payload(){ return REAL || (DEMO ? demoPayload(demo.role, demo.stage, de
 function topHTML(P){
   const role = ROLES[P.role], fin = P.finale ? FINALES[P.finale] : null;
   const st = stageOf(P);
-  const line1 = `${P.name||T("Путник")}${role ? " · "+role.nm : ""}`;
-  // п.21: снимок от бота без роли = игрок уже на Т1 (бот не шлёт меню до /start и имени)
-  const line2 = fin ? `${fin.nm}${role?"-"+role.nm:""}` : (role ? STAGES[st] : (REAL && !P._empty ? T("Т1 · Абулкасым") : T("Путь ещё не начат")));
+  // Do not display private scores or unrevealed endings in the dashboard.
+  const line2 = fin ? fin.nm : (role ? STAGES[st] : (REAL && !P._empty ? T("Т1 · Абулкасым") : T("Путь ещё не начат")));
   const ch = +P.charges||0;
-  return `<div class="hdline"><span class="hnm">${esc(line1)}</span><span class="hst">${role && st>0 ? `<span class="ok">${ic("check")}</span>` : ""}${esc(line2)}</span></div>
-    <div class="crest"><img src="img/ui/logo-mark.svg" alt=""></div>
-    <div class="who"><div class="nm">${esc(line1)}</div><div class="st">${esc(line2)}</div>
-      <div class="vc"><span class="dot"></span>${esc((VOICE[P.voice]||VOICE.normal).lab)}</div>
-      <div class="chg tnum">${ch} ${T("заряд")!=="заряд" ? (ch===1?T("заряд"):T("зарядов")) : ch%10===1&&ch%100!==11?"заряд":(ch%10>=2&&ch%10<=4&&(ch%100<12||ch%100>14))?"заряда":"зарядов"}${T(" внимания")}</div></div>
-
-    <div class="role" title="${T("Заряды внимания")}"><span class="em oct"><span class="oct">${ic(fin ? fin.ic : role ? role.ic : "star8")}</span></span>
-      <span class="ch tnum">${ch} ${T("заряд")!=="заряд" ? (ch===1?T("заряд"):T("зарядов")) : ch%10===1&&ch%100!==11?"заряд":(ch%10>=2&&ch%10<=4&&(ch%100<12||ch%100>14))?"заряда":"зарядов"}</span></div>`;
+  const portrait = fin ? `img/rpg/hi/finale-${P.finale}.webp` : `img/rpg/role/${role ? P.role : "none"}.webp`;
+  return `<div class="hdline">
+    <img class="hero-emblem" src="${portrait}" alt="" onerror="this.onerror=null;this.src='img/ui/logo-mark.svg'">
+    <div class="hero-info"><span class="hnm">${esc(P.name||T("Путник"))}</span>
+      <span class="hero-role">${esc(role ? role.nm : T("Путник"))}</span><span class="hst">${esc(line2)}</span></div>
+    <div class="hero-charge" title="${esc(T("Заряды внимания"))}" aria-label="${esc(T("Заряды внимания"))}: ${ch}">${ic("star8")}<span class="tnum">${ch}</span></div>
+  </div>`;
 }
 
 function demoHTML(){
@@ -1502,6 +1668,11 @@ function sizeTorn(){
 addEventListener('resize', sizeTorn); sizeTorn();
 function render(){
   const P = payload(), st = stageOf(P);
+  if(window.MapFinds) MapFinds.setup(P,st,finds=>{
+    if(finds && REAL) REAL.finds=finds;
+    if(finds && DEMO) demoMapFinds=finds;
+    render();
+  });
   document.body.className = "v-" + (VOICE[P.voice] ? P.voice : "normal") + " t-" + CUR_TAB;
   document.getElementById('demo').innerHTML = demoHTML();
   document.getElementById('top').innerHTML = topHTML(P);
@@ -1522,7 +1693,10 @@ function redrawMap(){
 function showTab(t, h){
   CUR_TAB = t;
   document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id==="tab-"+t));
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    const selected = b.dataset.t===t; b.classList.toggle('on', selected);
+    if(selected) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
   ["map","quests","hero","awards"].forEach(x=>document.body.classList.toggle("t-"+x, x===t));
   if (h){ haptic(); window.scrollTo({top:0}); }
   if (h && t === "map") {
@@ -1531,7 +1705,7 @@ function showTab(t, h){
   }
 }
 function bind(P){
-  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ demo.role=b.dataset.role; render(); });
+  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ if(demo.role!==b.dataset.role)demoMapFinds={};demo.role=b.dataset.role; render(); });
   document.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>{ demo.voice=b.dataset.voice; render(); });
   const rg = document.getElementById('stRange');
   if (rg){ rg.oninput=()=>{ demo.stage=+rg.value; render(); }; }
@@ -1539,6 +1713,18 @@ function bind(P){
   if (det) det.ontoggle = ()=> sessionStorageSet('demoOpen', det.open ? "1":"0");
   document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{ AW_VIEW=b.dataset.aw; haptic();
     document.getElementById('tab-awards').innerHTML = awardsTab(P, stageOf(P)); bind(P); });
+  document.querySelectorAll('[data-overview]').forEach(b=>b.onclick=()=>{
+    if (b.dataset.overview === "finds") {
+      AW_VIEW = "finds";
+      document.getElementById('tab-awards').innerHTML = awardsTab(P, stageOf(P));
+      bind(P);
+      showTab("awards",true);
+    } else {
+      showTab(b.dataset.overview,true);
+      if (b.dataset.overview === "hero") document.getElementById("hero-keys")?.scrollIntoView({block:"start"});
+    }
+  });
+  document.querySelectorAll('[data-find-task]').forEach(b=>b.onclick=()=>window.MapFinds?.open(b.dataset.findTask,b));
   document.querySelectorAll('[data-find]').forEach(b=>b.onclick=()=>openFind(P, b.dataset.find));
   const fogBtn = document.getElementById('fogRequest');
   if (fogBtn) fogBtn.onclick = askForFog;
@@ -1562,7 +1748,11 @@ function bind(P){
     else toast(T("Сделай скриншот карточки."));
   };
 }
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t, true));
+const TAB_LABELS = {map:"Путь",quests:"Квесты",hero:"Герой",awards:"Награды"};
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  const icon=b.querySelector('svg'); b.replaceChildren(icon,document.createTextNode(T(TAB_LABELS[b.dataset.t])));
+  b.onclick=()=>showTab(b.dataset.t,true);
+});
 window.SECRETS_META = SECRETS;
 /* свежий профиль из API бота (задача 2): ?d= уже отрисован; адрес API — поле api снимка.
    Нет адреса, нет initData, ошибка или таймаут 8 с — остаёмся на ?d=. */
@@ -1604,7 +1794,7 @@ if (tg && typeof tg.onEvent === "function") tg.onEvent("activated",resumeMap);
 render();                                   // мгновенно: схема (библиотеки карты грузятся с defer)
 window.addEventListener('DOMContentLoaded', ()=>{
   USE_REAL_MAP = Q.get('map') !== 'svg' && !!(window.RealMap && RealMap.supported());
-  if (USE_REAL_MAP) render();
+  render();
   refreshFromAPI();
 });
 </script>

@@ -123,8 +123,8 @@
   }
 
   /* ───────── отрисовка ───────── */
-  const FOG = "rgba(234,236,231,0.88)";      // прохладный туман на тёплой бумаге атласа
-  const HAZE = "rgba(214,201,178,0.30)";     // дымка «тусклого голоса»
+  const FOG = "rgba(234,236,231,0.65)";      // прохладный туман на тёплой бумаге атласа
+  const HAZE = "rgba(214,201,178,0.08)";     // дымка «тусклого голоса»
   const MAX_CIRCLES = 3000;
   const SCALE = 3;                            // offscreen в 1/3 разрешения
 
@@ -201,7 +201,7 @@
         const pat = g.createPattern(this.noise, "repeat");
         const o = map.project(map.getCenter()), c0 = map.project([69.24, 41.32]);
         g.save(); g.translate(((c0.x - o.x) / SCALE) % 256, ((c0.y - o.y) / SCALE) % 256);
-        g.globalAlpha = 0.74; g.fillStyle = pat; g.fillRect(-256, -256, ow + 512, oh + 512); g.restore();
+        g.globalAlpha = 0.38; g.fillStyle = pat; g.fillRect(-256, -256, ow + 512, oh + 512); g.restore();
       }
       // Лёгкая тонировка сохраняет контраст с открытой частью карты.
       g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(214,184,138,.12)"; g.fillRect(0, 0, ow, oh);   // source-atop сохраняет прозрачность тумана
@@ -223,7 +223,10 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      // Never hide the underlying city. Visited cells are clear, unknown streets softly tinted.
+      ctx.globalAlpha = 0.34;
       ctx.drawImage(this.off, 0, 0, ow, oh, 0, 0, ow * SCALE * dpr, oh * SCALE * dpr);
+      ctx.globalAlpha = 1;
       if (this.faded) { ctx.fillStyle = HAZE; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); }
     }
   }
