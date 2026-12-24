@@ -16,7 +16,7 @@
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="vendor/pmtiles.js" defer></script>
 <script src="js/fog.js" defer></script>
-<script src="js/realmap.js?walk=20261222-mirror" defer></script>
+<script src="js/realmap.js?walk=20261223-secrets" defer></script>
 <script src="js/api.js" defer></script>
 <style>
   /* Тема «Пергамент» — ТЗ/ТЗ_Claude_Code_Дизайн_правила.md §1–6. Цвета — только токены из css/tokens.css */
@@ -809,16 +809,21 @@ const ABIL = {
 };
 const SECRETS = {
   kok_masjid:{nm:T("Голубая мечеть"), ic:"arch", where:T("по дороге к Кукельдашу"), tease:T("Что-то голубое, мимо чего проходят все."), seg:2, d:T("Голубая дверь, которую видит один из многих.")},
-  saucer:    {nm:T("«Тарелка»"),      ic:"star8", where:T("по дороге к последней двери"), tease:T("Круглое и тихое — там, где когда-то смеялись."), seg:5, d:T("Купол цирка, где полвека смеялись.")},
-  noname:    {nm:T("Дом без имени"),  ic:"stall", where:T("по дороге к последней двери"), tease:T("Дом, которого забыли представить."), seg:5, d:T("Дом, которому ты подарил воспоминание.")},
+  saucer:    {legacy:true, nm:T("«Тарелка»"),      ic:"star8", where:T("по дороге к последней двери"), tease:T("Круглое и тихое — там, где когда-то смеялись."), seg:5, d:T("Купол цирка, где полвека смеялись.")},
+  noname:    {legacy:true, nm:T("Дом без имени"),  ic:"stall", where:T("по дороге к последней двери"), tease:T("Дом, которого забыли представить."), seg:5, d:T("Дом, которому ты подарил воспоминание.")},
   // без загадки и координат: показывается только найденным (ТЗ §3.5), только у Странника
   quran_13c: {nm:T("Коран Османа"),   ic:"book", roles:["wanderer"], onlyFound:true, d:T("Рукопись, к которой ведёт тихий шаг.")},
 };
-/* секреты, доступные роли: M в счётчике «N из M» (3, у Странника 4) */
-function secretsFor(role){ return Object.keys(SECRETS).filter(id => !SECRETS[id].roles || SECRETS[id].roles.includes(role)); }
+// Старые тайники остаются в коллекции только у тех, кто их уже нашёл.
+function secretsFor(role, found = []){
+  return Object.keys(SECRETS).filter(id => {
+    const s = SECRETS[id];
+    return (!s.legacy || found.includes(id)) && (!s.roles || s.roles.includes(role));
+  });
+}
 function secretCount(P){
-  const avail = secretsFor(P.role), sec = P.secrets || [];
-  return {n: sec.filter(id => avail.includes(id)).length, max: avail.length};
+  const sec = P.secrets || [], avail = secretsFor(P.role, sec);
+  return {n: avail.filter(id => sec.includes(id)).length, max: avail.length};
 }
 const STAGES = [T("Т1 · Абулкасым"),T("Абулкасым пройден"),T("Дорога к Кукельдашу"),T("Кукельдаш пройден"),T("Чорсу пройден"),T("У последней двери"),T("Финал")];
 
@@ -858,8 +863,6 @@ function demoPayload(role, st, voice){
   const abil = ABIL_BY_ROLE[role].slice(0, (st>=1) + (st>=3) + (st>=4));
   const secrets = [];
   if (st>=2) secrets.push("kok_masjid");
-  if (st>=5 && voice!=="faded") secrets.push("saucer");
-  if (st>=5 && voice==="bright") secrets.push("noname");
   const flags = [];
   if (role==="master" && voice==="bright" && st>=3) flags.push("контракт_выдан");
   if (role==="master" && voice==="bright" && st>=4) flags.push("контракт_замочника");
@@ -980,7 +983,7 @@ function mapSVG(P, st){
         <polygon points="${hx(12)}" fill="#225363" stroke="#cf9d42" stroke-width="1.5"/>
         <svg x="-7" y="-7" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e6c879" stroke-width="2"><use href="img/ui/icons.svg#i-${s.ic}"/></svg>
         <text x="17" y="4" font-size="13" font-weight="700" fill="#225363" ${LBL}>${esc(s.nm)}</text></g>`;
-    } else if (!sec.includes(id) && st === s.seg - 1){
+    } else if (!s.legacy && !sec.includes(id) && st === s.seg - 1){
       marks += `<g transform="translate(${p.x},${p.y})" class="glim">
         <polygon points="${hx(14)}" fill="#f5e9d3" stroke="#cf9d42" stroke-width="2"/>
         <text y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#72593b" font-family="Alegreya,Georgia,serif">?</text>
@@ -1195,7 +1198,7 @@ function questsTab(P, st){
             : st>=1 ? ["fog","miss",T("не куплено")] : ["fog","fog",T("откроется в первом дворе")];
     side += rowHTML(s[0], "coin", T("Товар мастера"), T("Купить вещь у мастеров Абулкасыма — и продать на базаре."), status(s[1], s[2]), true);
   }
-  secretsFor(role).forEach(id=>{
+  secretsFor(role, sec).forEach(id=>{
     const s = SECRETS[id], found = sec.includes(id), passed = st > s.seg || (st>=6);
     if (found) side += rowHTML("", "rpg:secret/"+id, esc(s.nm), esc(s.d), status("ok",T("найден")), true);
     else if (s.onlyFound) return;                 // quran_13c — без загадки: только найденным
@@ -1303,7 +1306,7 @@ function achList(P){
     ["chistaya-ruka",T("Чистая рука"),T("Точка без подсказок"), (+P.clean_points||0)>=1],
     ["glaz-proveren",T("Глаз проверен"),T("Секрет по дороге к Кукельдашу"), sec.includes("kok_masjid")],
     ...ROLE_ACH,
-    ["tri-tainy",T("Три тайны"),T("Найти три секрета"), sec.length>=3, `${Math.min(sec.length,3)}/3`],
+    ...(secretCount(P).n >= 3 ? [["tri-tainy",T("Три тайны"),T("Найти три секрета"), true, "3/3"]] : []),
     ["po-pamyati",T("По памяти"),T("У зеркала выбрать память, а не телефон"), P.mark==="по_памяти"],
     ["bez-chuzhikh-klyuchei",T("Без чужих ключей"),T("Весь путь без подсказок"), complete && !(+P.hints) && !(+P.giveups)],
     ["sudba-reshena",T("Судьба решена"),T("Дойти до финала"), !!P.finale],
@@ -1541,6 +1544,7 @@ function showTab(t, h){
     redrawMap();
     refreshFromAPI();
   }
+  if (h && t === "awards") refreshFromAPI(true);
 }
 function bind(P){
   document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ demo.role=b.dataset.role; render(); });
@@ -1583,14 +1587,21 @@ function sameProfile(a, b){
   return strip(a) === strip(b);
 }
 // Pull the signed-in player's trail only while the map is actually visible.
-let syncing = false, refreshTimer = null, lastCheck = 0;
-function refreshFromAPI(){
+let syncing = false, refreshTimer = null, lastCheck = 0, albumQueued = false;
+function refreshFromAPI(album = false){
   clearTimeout(refreshTimer);
-  if (syncing || !REAL || REAL.mode === "card" || !window.ChachaAPI || !tg?.initData) return;
+  if (!REAL || REAL.mode === "card" || !window.ChachaAPI || !tg?.initData) return;
   const onMap = () => USE_REAL_MAP && CUR_TAB === "map" && !document.hidden && document.getElementById("realHost");
-  if (lastCheck && !onMap()) return;
+  // A Keeper can earn an item in chat while the album is minimised.
+  // Refresh once on return, even with the fallback map. Only the map polls.
+  const onAwards = () => CUR_TAB === "awards" && !document.hidden;
+  if (lastCheck && !onMap() && !(album && onAwards())) return;
+  if (syncing) {
+    if (album && onAwards()) albumQueued = true;
+    return;
+  }
   if (lastCheck && Date.now() - lastCheck < 2000) {
-    refreshTimer = setTimeout(refreshFromAPI, 2100);
+    refreshTimer = setTimeout(() => refreshFromAPI(album), 2100);
     return;
   }
   lastCheck = Date.now();
@@ -1601,10 +1612,14 @@ function refreshFromAPI(){
     render();
   }).catch(()=>{}).finally(()=>{
     syncing = false;
-    if (onMap() && REAL.live) refreshTimer = setTimeout(refreshFromAPI, 15000);
+    const again = albumQueued && onAwards();
+    albumQueued = false;
+    if (again) refreshFromAPI(true);
+    else if (onMap() && REAL.live) refreshTimer = setTimeout(refreshFromAPI, 15000);
   });
 }
 function resumeMap(){
+  if (!document.hidden && CUR_TAB === "awards") refreshFromAPI(true);
   if (!document.hidden && CUR_TAB === "map" && USE_REAL_MAP) {
     redrawMap();
     refreshFromAPI();

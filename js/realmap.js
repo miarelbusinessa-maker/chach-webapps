@@ -209,7 +209,7 @@
       const meta = (global.SECRETS_META || {})[id] || {};
       if (sec.includes(id)) {
         mk(`${hex("found", "", meta.ic || "star8")}<div class="lb sec">${esc(meta.nm || s.name)}</div>`, [s.lng, s.lat]);
-      } else if (st === s.seg - 1) {
+      } else if (!meta.legacy && st === s.seg - 1) {
         mk(`${hex("secret", "?")}<div class="lb2 fog keep">${tr("секрет")}</div>`, [s.lng, s.lat]);
       }
     });
